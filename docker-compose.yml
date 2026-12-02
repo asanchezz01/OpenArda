@@ -4,6 +4,8 @@ name: openarda
 
 services:
   web:
+    labels:
+      org.opencontainers.image.revision: ${BUILD_REF:-}
     image: openarda-web:latest
     build: .
     container_name: openarda-web
