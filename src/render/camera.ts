@@ -148,7 +148,8 @@ export class Camera {
   private limitar() {
     const s = this.estado;
     s.d = Math.min(D_MAX, Math.max(D_MIN, s.d));
-    if (s.d > 3 && !this.voo) s.alto = 0;
+    // longe da maquete a mira desce ao chão aos poucos, para o zoom não dar um salto
+    if (s.alto && !this.voo) s.alto = Math.min(s.alto, Math.max(0, (14 - s.d) * 0.08));
     s.inclinacao = Math.min(INCL_MAX, Math.max(0, s.inclinacao));
     s.rumo = ((s.rumo % 360) + 360) % 360;
     s.x = Math.min(5200, Math.max(-5200, s.x));

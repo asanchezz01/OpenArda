@@ -41,7 +41,7 @@ def plantar(a, cen, nome, m):
 
 
 ESPECIES_DO_SITIO = {'menegroth': ('faia', 'faia', 'azevinho', 'carvalho'), 'eldalonde': ('perene', 'nevada', 'perene', 'laburno'), 'hyarastorni': ('laburno', 'laburno', 'carvalho'), 'andunie': ('betula', 'carvalho', 'faia'), 'avallone': ('perene', 'cipreste', 'nevada'),
-                     'khazad-dum': ('azevinho',), 'nargothrond': ('carvalho', 'faia', 'pinheiro'), 'armenelos': ('carvalho', 'faia', 'cipreste', 'laburno'), 'romenna': ('pinheiro', 'carvalho', 'cipreste'), 'nindamos': ('salgueiro', 'arbusto'), 'noirinan': ('cipreste',), 'emerie': ('carvalho', 'faia')}
+                     'nargothrond': ('carvalho', 'faia', 'pinheiro'), 'armenelos': ('carvalho', 'faia', 'cipreste', 'laburno'), 'romenna': ('pinheiro', 'carvalho', 'cipreste'), 'nindamos': ('salgueiro', 'arbusto'), 'noirinan': ('cipreste',), 'emerie': ('carvalho', 'faia')}
 
 
 def _rocha(k):
@@ -106,7 +106,7 @@ def peca(a, geo, V, Fi, cv, m, Ms, C, c, no):
     # peças próprias: a malha original, com as quinas e as cores que tinha
     liso = Fi_liso(geo, t)
     for M, k in zip(Ms, tons):
-        P = V @ M[:3, :3].T + M[:3, 3]; F = Fi if np.linalg.det(M[:3, :3]) > 0 else Fi[:, ::-1]; cor = np.broadcast_to(k, P.shape) if cv is None else np.clip(cv[:, :3] * lin(m.get('cor') or 0xffffff) * (1.45 if c.id == 'khazad-dum' else 1), 0, 1)
+        P = V @ M[:3, :3].T + M[:3, 3]; F = Fi if np.linalg.det(M[:3, :3]) > 0 else Fi[:, ::-1]; cor = np.broadcast_to(k, P.shape) if cv is None else np.clip(cv[:, :3] * lin(m.get('cor') or 0xffffff), 0, 1)
         if cv is not None:
             f = cor[F].mean(1); v = f[:, 1] > f[:, 0] * 1.06; [a.add(q, P, F[s], np.clip(cor * (1 + .22 * fbm(P * 9 / a.escala, 4)[:, None]), 0, 1), organico=True) for q, s in (('relva', v), ('rocha', ~v)) if s.any()]
         elif mat == 'relva' and t == 'Extrude':   # topo relvado, flancos de rocha

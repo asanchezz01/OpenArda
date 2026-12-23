@@ -416,10 +416,47 @@
   "v": "d1378b54",
   "folga": 0.01
  },
- "khazad-dum": {
-  "arquivo": "khazad-dum.glb",
+ "khazad-dum--abandonado": {
+  "arquivo": "khazad-dum--lago.glb",
   "extras": true,
-  "v": "9ef1f90b"
+  "v": "3265fb0b",
+  "folga": 0.006
+ },
+ "khazad-dum--balin": {
+  "arquivo": "khazad-dum--lago.glb",
+  "extras": true,
+  "v": "3265fb0b",
+  "folga": 0.006
+ },
+ "khazad-dum--durin": {
+  "arquivo": "khazad-dum--integra.glb",
+  "extras": true,
+  "v": "a8d3bccc",
+  "folga": 0.006
+ },
+ "khazad-dum--integra": {
+  "arquivo": "khazad-dum--integra.glb",
+  "extras": true,
+  "v": "a8d3bccc",
+  "folga": 0.006
+ },
+ "khazad-dum--lago": {
+  "arquivo": "khazad-dum--lago.glb",
+  "extras": true,
+  "v": "3265fb0b",
+  "folga": 0.006
+ },
+ "khazad-dum--lago-ponte-partida": {
+  "arquivo": "khazad-dum--lago.glb",
+  "extras": true,
+  "v": "3265fb0b",
+  "folga": 0.006
+ },
+ "khazad-dum--ruinas-de-balin": {
+  "arquivo": "khazad-dum--lago.glb",
+  "extras": true,
+  "v": "3265fb0b",
+  "folga": 0.006
  },
  "mar-rhun--ativo": {
   "arquivo": "mar-rhun--ativo.glb",

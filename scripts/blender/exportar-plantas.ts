@@ -107,8 +107,8 @@ for (const { s, fase: faseBase, t, corte } of fases()) {
   };
   visitar(raiz, -1);
   // Amostra do relevo em volta, relativa ao assentamento: serve de chão nas revisões e nos encaixes.
-  // As paisagens modelam o próprio relevo e precisam de uma amostra mais fina, para a emenda cair no lugar.
-  const lado = id in ESBOCOS ? 193 : 65, alcance = Math.max(1.5, Math.min(12, (s.alcance ?? 14) / 2.4));
+  // As paisagens e a montanha de Khazad-dûm modelam o próprio relevo e precisam de uma amostra mais fina, para a emenda cair no lugar.
+  const lado = id in ESBOCOS || id === 'khazad-dum' ? 193 : 65, alcance = Math.max(1.5, Math.min(12, (s.alcance ?? 14) / 2.4));
   const chao: number[] = [];
   for (let j = 0; j < lado; j++) for (let i = 0; i < lado; i++) {
     chao.push(m.altura(em[0] + (i / (lado - 1) * 2 - 1) * alcance, em[1] + (j / (lado - 1) * 2 - 1) * alcance) - h);

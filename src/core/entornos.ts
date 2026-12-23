@@ -266,7 +266,6 @@ export const ENTORNOS: Record<string, Entorno> = {
   'khazad-dum': {
     raio: 3.8, passo: 0.023, flor: 0xf4f0d8,
     matas: [
-      { onde: ou(disco(-1.03, 0.06, 0.03, 0.01), disco(-1.03, -0.1, 0.03, 0.01)), plantas: { azevinho: 1 }, dens: 0.8, alt: [0.03, 0.036] },
       { onde: e(leste, encosta(0.08, 0.2), abaixo(0.5, 0.8)), plantas: { pinheiro: 5, abeto: 3 }, dens: 0.6 }, { onde: e(leste, margem(0.2)), plantas: { abeto: 3, betula: 1, arbusto: 2 }, dens: 0.35 },
       { onde: e(oeste, margem(0.12)), plantas: { azevinho: 2, arbusto: 4, morta: 1 }, dens: 0.16 }, { onde: abaixo(0.4, 0.7), plantas: { arbusto: 4, pinheiro: 1 }, dens: 0.04 },
     ],
