@@ -631,7 +631,7 @@ export class Interface {
         const viewport = a.retanguloDe(a.ladoAtual());
         const vista = d.corte === 'aberto' && acao === 'nargothrond-3d' ? { ...v.vista, d: 1.7, rumo: 350, inclinacao: 54 }
           : portao ? { ...v.vista, x: portao.em[0], y: portao.em[1], rumo: portao.rumo, d: 1.2 }
-          : enquadramento ? { x: v.vista.x + enquadramento.dx, y: v.vista.y + enquadramento.dy, rumo: enquadramento.rumo, inclinacao: enquadramento.inclinacao, d: 1.2 }
+          : enquadramento ? { x: v.vista.x + enquadramento.dx, y: v.vista.y + enquadramento.dy, rumo: enquadramento.rumo, inclinacao: enquadramento.inclinacao, d: enquadramento.d ?? 1.2, alto: enquadramento.alto ?? 0 }
           : ponto ? { ...v.vista, x: v.vista.x + ponto.dx, y: v.vista.y + ponto.dy, d: ponto.d } : v.vista;
         const aspecto = Math.min(1, viewport.width / viewport.height);
         const aspectoMinimo = enquadramento || acao === 'tumladen-3d' ? 0.8 : nova?.id === 'avallone' ? 0.7 : nova?.id === 'khazad-dum' ? 0.59 : 0;

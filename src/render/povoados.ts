@@ -130,11 +130,11 @@ export function criarArgonath() {
   const o = maquete('Argonath', 1340);
   o.grupo.rotation.z = 0.26; // o rumo do Anduin na garganta
   for (const s of [-1, 1]) {
-    o.bloco(rocha, s * 0.34, 0, 0.3, 0.9, 0.09, -0.02);
-    o.bloco(o.pedra, s * 0.19, 0, 0.06, 0.06, 0.05, -0.01);
-    o.peca(cone, o.pedra, s * 0.19, 0, 0.1, 0.03, 0.026, 0.13);
-    o.peca(copa, o.pedra, s * 0.19, 0, 0.175, 0.01, 0.01, 0.013);
-    o.bloco(o.pedra, s * 0.19 + 0.018, -0.03, 0.008, 0.04, 0.008, 0.145);
+    o.bloco(rocha, s * 0.36, 0, 0.3, 0.9, 0.09, -0.02);
+    o.bloco(o.pedra, s * 0.156, 0, 0.06, 0.06, 0.05, -0.01);
+    o.peca(cone, o.pedra, s * 0.156, 0, 0.1, 0.03, 0.026, 0.13);
+    o.peca(copa, o.pedra, s * 0.156, 0, 0.175, 0.01, 0.01, 0.013);
+    o.bloco(o.pedra, s * 0.156 + 0.018, -0.03, 0.008, 0.04, 0.008, 0.145);
   }
   return o.montar();
 }

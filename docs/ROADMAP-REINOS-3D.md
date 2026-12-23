@@ -246,10 +246,19 @@ O desenho de Tolkien orienta a parede rochosa da entrada oeste. Ted Nasmith ofer
 | Grupo | Sítios | Scripts |
 | --- | --- | --- |
 | Remodelados desde o início | Barad-dûr, Minas Ithil/Morgul, Carn Dûm, Angband, Annúminas, Fornost, Ost-in-Edhil, Osgiliath, Tirion, Valmar, Mithlond, Tol Uinen, Grande Armada, Erebor, Salões de Thranduil, corte de Nargothrond, Abismo de Helm, Caras Galadhon, Orfalch Echor, Rammas Echor, Meneltarma, Minas Tirith, Edoras | `fortalezas.py`, `cidades.py`, `ermos.py`, `reinos.py` |
-| Acrescentados em 23 de dezembro de 2026 | Imladris, Vila dos Hobbits, Isengard, Bri, Esgaroth, Valle, Amon Sûl, Dol Guldur, Argonath, Dol Amroth, Alqualondë, Pelargir, Vinyamar, Morannon, Himring, Tol Sirion | `povoados.py` |
+| Obras próprias | Imladris e Argonath | `imladris.py`, `argonath.py`, `escultura.py` |
+| Acrescentados em 23 de dezembro de 2026 | Vila dos Hobbits, Isengard, Bri, Esgaroth, Valle, Amon Sûl, Dol Guldur, Dol Amroth, Alqualondë, Pelargir, Vinyamar, Morannon, Himring, Tol Sirion | `povoados.py` |
 | Refeitos peça a peça sobre a planta existente | Gondolin, Armenelos, Rómenna, Menegroth, Nargothrond, Khazad-dûm, Andúnië, Avallónë, Eldalondë, Nindamos, Emerië, Hyarastorni, Noirinan | `enriquecer.py` |
 
 No topo do Meneltarma só a estrada foi refeita. O santuário ficava a céu aberto e nunca teve construção.
+
+### Imladris e Argonath
+
+**Argonath.** Os reis são esculpidos por volume em `escultura.py`: formas somadas num campo de distância, malha extraída da grade, erosão e musgo por vértice e redução com o Decimate do Blender. Os dois olham para o Norte, com a mão esquerda erguida e o machado na direita, como no Livro II, cap. 9. Anárion traz a Árvore Branca no peito, e Isildur, a capa curta e a barba longa. Os pedestais nascem da água, e o Anduin se alarga ali para recebê-los (`ALARGA`, em `src/terrain/cursos.ts`). O livro não diz qual rei fica em cada margem.
+
+**Imladris.** `imladris.py` modela o vale inteiro: o promontório sobre o Bruinen, os penhascos, três cascatas, a descida em curvas até a ponte sem parapeito, a casa em alas, o alpendre leste, o pátio do Conselho e os pavilhões. O leito do rio é copiado do aplicativo (`RIO`). Se o Bruinen mudar em `data/terreno.json`, atualize essa lista e monte o modelo de novo. A planta da casa é interpretação.
+
+A câmera chega a 300 m do alvo (antes, 1,2 km), e os pontos de visita aceitam distância (`d`) e altura do alvo (`alto`) próprias.
 
 ### Gerar de novo
 

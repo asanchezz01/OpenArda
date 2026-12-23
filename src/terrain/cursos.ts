@@ -10,8 +10,8 @@ const PASSO = 0.16; // km entre os pontos da curva
 const LARGURAS: Record<string, number> = { 'rio-anduin': 0.62, 'rio-sirion': 0.42, 'rio-gelion': 0.3, 'rio-lhun': 0.36, 'rio-gwathlo': 0.3, 'rio-narog': 0.12, 'rio-baranduin': 0.16, 'rio-celduin': 0.1, 'rio-snowbourn': 0.035, 'rio-esgalduin': 0.07 };
 export const larguraRio = (f: Feicao) => LARGURAS[f.id] ?? (f.ordem === 1 ? 0.24 : f.ordem === 2 ? 0.09 : 0.05);
 
-/** Larguras locais: a garganta das Argonath e o Sirion que se abre em volta de Tol Sirion. */
-const ALARGA: [x: number, y: number, raio: number, vezes: number][] = [[1582.4, -1087.5, 3, 0.42], [-357, 26, 1.7, 3.4]];
+/** Larguras locais: a garganta das Argonath, que se abre onde os pedestais pisam a água, e o Sirion que se abre em volta de Tol Sirion. */
+const ALARGA: [x: number, y: number, raio: number, vezes: number][] = [[1582.4, -1087.5, 3, 0.42], [1582.52, -1087.5, 0.5, 1.5], [-357, 26, 1.7, 3.4]];
 const larguraLocal = (x: number, y: number) => ALARGA.reduce((v, [ax, ay, r, k]) => {
   const d = Math.hypot(x - ax, y - ay) / r;
   return d < 2.5 ? v * (1 + (k - 1) * Math.exp(-d * d)) : v;

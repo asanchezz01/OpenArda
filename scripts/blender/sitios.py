@@ -1,8 +1,10 @@
 """Catálogo dos sítios montados no Blender: planta de origem, escala das texturas, alcance da oclusão."""
 import cidades as C
+import argonath as A
 import enriquecer
 import ermos as E
 import fortalezas as F
+import imladris as I
 import povoados as V
 import reinos as R
 from comum import Contexto
@@ -46,7 +48,7 @@ sitio('caras-galadhon', 'ativo', E.caras_galadhon, escala=.6, folga=.016)
 sitio('orfalch-echor', 'seis sete abandonado', E.orfalch, escala=.7)
 sitio('rammas-echor', 'ativo ruina', E.rammas, escala=1.5)
 sitio('meneltarma', 'ativo', E.meneltarma, escala=1.2)
-sitio('imladris', 'ativo', V.imladris, escala=.3, ao=.02, folga=.006, sem_ao=('solo',))
+sitio('imladris', 'ativo', I.imladris, escala=.3, ao=.03, folga=.006, sem_ao=('solo',))
 sitio('vila-dos-hobbits', 'condado mallorn', V.vila_dos_hobbits, escala=.35, ao=.02, folga=.006, sem_ao=('solo',))
 sitio('isengard', 'jardim saruman inundada', V.isengard, escala=.8, folga=.01)
 sitio('bri', 'ativo', V.bri, escala=.4, ao=.025, folga=.008, sem_ao=('solo',))
@@ -54,7 +56,7 @@ sitio('esgaroth', 'ativo queimada', V.esgaroth, escala=.35, ao=.02, folga=0.)
 sitio('valle', 'ativo ruina', V.valle, escala=.6, ao=.03, folga=.012)
 sitio('amon-sul', 'ativo ruina', V.amon_sul, escala=.25, ao=.015, folga=.01)
 sitio('dol-guldur', 'ativo ruina', V.dol_guldur, escala=.8, folga=.012)
-sitio('argonath', 'ativo', V.argonath, escala=.5, ao=.04, folga=0.)
+sitio('argonath', 'ativo', A.argonath, escala=.5, ao=.05, folga=0., amostras=32)
 sitio('dol-amroth', 'ativo', V.dol_amroth, escala=.7, ao=.04, folga=0.)
 sitio('alqualonde', 'ativo', V.alqualonde, escala=.7, ao=.04, folga=0.)
 sitio('vinyamar', 'ativo abandonado', V.vinyamar, escala=.6, ao=.04, folga=.012)

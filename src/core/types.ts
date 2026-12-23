@@ -119,6 +119,7 @@ export interface Vista {
   d: number; // distância da câmera ao alvo (km)
   rumo: number; // graus, 0 = norte
   inclinacao: number; // graus, 0 = vertical
+  alto?: number; // km acima do chão para onde a câmera olha (o rosto de uma estátua, o alto de uma cascata)
 }
 
 export type StatusLugar = 'ativo' | 'ruina' | 'destruido' | 'submerso' | 'abandonado' | 'oculto' | 'removido';

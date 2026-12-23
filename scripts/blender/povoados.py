@@ -1,5 +1,5 @@
-"""Imladris, Vila dos Hobbits, Isengard, Bri, Esgaroth, Valle, Amon Sûl, Dol Guldur, Argonath, Dol Amroth, Alqualondë,
-Vinyamar, Morannon, Himring, Tol Sirion e Pelargir. As posições acompanham src/render/povoados.ts."""
+"""Vila dos Hobbits, Isengard, Bri, Esgaroth, Valle, Amon Sûl, Dol Guldur, Dol Amroth, Alqualondë, Vinyamar, Morannon,
+Himring, Tol Sirion e Pelargir. Imladris e as Argonath têm arquivos próprios. As posições acompanham src/render/povoados.ts."""
 import math
 import numpy as np
 from atelie import lin, misto, suave, fbm, xyz, mat4, TAU, _triangular
@@ -58,42 +58,6 @@ def mirante(a, x, y, z, r, h, cor, telha, luz=None):
     zb = z + h; R = r * 1.0; hb = r * 1.7
     for i in range(8): q0, q1 = (i - .5) * TAU / 8, (i + .5) * TAU / 8; a.parede_arcos('cantaria', cor, x + R * math.cos(q0), y + R * math.sin(q0), x + R * math.cos(q1), y + R * math.sin(q1), zb, hb, r * .1, 1, vao=.74, alto=.88, ogiva=True)
     a.torno('madeira', 0x8a6a44, [(r * 1.0, 0), (r * 1.2, r * .08), (r * 1.2, r * .16)], n, x, y, zb + hb, facetado=True, a0=a0); t = np.linspace(0, 1, 9); a.torno('telha', telha, [(r * 1.36 * (1 - u) ** 1.55 + r * .03, r * (.1 + 2.3 * u)) for u in t], 16, x, y, zb + hb, liso=True); a.torno('metal', 0xd9b35a, [(r * .05, 0), (r * .11, r * .12), (r * .03, r * .25), (0, r * .75)], 6, x, y, zb + hb + r * 2.35)
-
-
-# ------------------------------------------------------------------ Imladris
-def imladris(c):
-    a = c.atelie(1697); P, M, T, W = 0xe6d9ba, 0xf3e9cf, 0x6f7a55, 0x7a5a3a
-    c.fundacao(a, .27, .17, .13, relva=0x66803c, rug=.02, borda=.05, cy=.07)
-    def fz(X, Y): return .0005 + .03 * suave(Y, .13, .24) * suave(np.abs(X), .3, .08) + .006 * suave(Y, -.05, .0) + .004 * fbm(xyz(X * 9, Y * 9, 2), 3, 4) * suave(np.hypot(X / .1, (Y - .05) / .08), .9, 1.6) - .0015 * suave(np.hypot(X / .27, (Y - .07) / .17), .85, 1.)
-    z = monte(a, orla_de_relva(c, fz, .27, .17, 0, .07), .27 * 1.13, .63, 0, .07, (0x4c632e, 0x6a7f3b)); Z = .0065
-    kw = dict(estilo='ogiva', curva=.3, moldura=M, contra=False)
-    a.caixa('cantaria', P, 0, .045, -.006, .2, .125, .0125); a.caixa('calcamento', 0xcfc4a6, 0, .045, Z - .0002, .196, .121, .0006, bisel=0)
-    # corpo central, em dois andares, com alpendre para o vale
-    salao(a, 0, .055, Z, .125, .044, .04, 0, P, T, andar=.0165, alt=.75, **kw); a.quatro_aguas('telha', T, 0, .055, Z + .058, .03, .03, .022, curva=.35); mirante(a, 0, .055, Z + .052, .0085, .03, M, T)
-    a.parede_arcos('cantaria', M, -.056, .026, .056, .026, Z, .017, .0024, 9, vao=.72, alto=.86, ogiva=True); a.caixa('calcamento', 0xd7ccb0, 0, .0315, Z + .017, .116, .014, .0016, bisel=0)
-    a.colunata(M, -.055, .0255, .055, .0255, Z + .0186, .012, .0009, 13, 'madeira'); a.duas_aguas('telha', T, 0, .031, Z + .0306, .118, .016, .006, curva=.25)
-    for s in (-1, 1):
-        salao(a, s * .078, .012, Z, .088, .03, .029, PI / 2, P, T, andar=.0135, alt=.8, **kw); x = s * .0585
-        a.parede_arcos('cantaria', M, x, -.03 if s < 0 else .03, x, .03 if s < 0 else -.03, Z, .0125, .0018, 6, vao=.72, alto=.86, ogiva=True); a.caixa('calcamento', 0xd7ccb0, s * .0605, 0, Z + .0125, .0062, .062, .0012, bisel=0)
-        mirante(a, s * .066, .058, Z - .002, .0125, .056 if s < 0 else .068, M, T); mirante(a, s * .078, -.036, Z - .002, .0095, .026, M, T)
-        salao(a, s * .142, .082, z(s * .142, .082) + .001, .05, .026, .022, s * .5, P, T, andar=.011, alt=.8, **kw); salao(a, s * .185, .035, z(s * .185, .035) + .001, .04, .022, .017, s * -.9, 0xd8caa6, T, andar=.0085, alt=.85, **kw)
-        a.escada(s * .035, -.0255, -.0005, s * .035, -.0165, Z + .0004, .016, M, n=7)
-    # o alpendre redondo do Conselho e o Salão do Fogo, voltados para o norte
-    rotunda(a, 0, .117, Z + .003, .024, .04, P, T, 'telha', 12, 'ogiva', M)
-    # terraços, parapeitos e fontes
-    a.colunata(M, -.098, -.0165, -.045, -.0165, Z, .005, .0008, 14); a.colunata(M, .045, -.0165, .098, -.0165, Z, .005, .0008, 14); [a.caixa('cantaria', M, s * .0715, -.0165, Z + .005, .056, .0022, .0009, bisel=0) for s in (-1, 1)]
-    fonte(a, 0, .002, Z, .008, M); [fonte(a, s * .12, -.03, z(s * .12, -.03), .006, M) for s in (-1, 1)]
-    for x, y in ((-.125, .02), (.14, -.005), (-.165, -.02), (.05, .165)):   # caramanchões
-        w = z(x, y); [a.torno('madeira', W, [(.0009, 0), (.0007, .011)], 6, x + .0085 * math.cos(q), y + .0085 * math.sin(q), w, tampa=False) for q in np.arange(6) * TAU / 6]; a.torno('calcamento', 0xd7ccb0, [(.011, 0), (.011, .0012)], 18, x, y, w - .0006); a.coruchéu('telha', T, x, y, w + .011, .0105, .012, 12)
-    # a cascata que desce dos penedos do nordeste até o Bruinen
-    q = [(.2, .15, .036), (.185, .135, .035), (.176, .124, .018), (.17, .105, .0165), (.163, .085, .015), (.158, .078, .0045), (.166, .03, .004), (.16, -.02, .003), (.172, -.06, .001), (.165, -.11, -.003)]
-    a.rochas([(x + s * a.r(.012, .024), y + a.r(-.01, .01), h - .012, a.r(.012, .024)) for x, y, h in q[:6] for s in (-1, 1) for _ in range(2)] + [(.2 + a.r(-.03, .03), .165 + a.r(0, .02), .006, a.r(.025, .04)) for _ in range(9)] + [(x + s * .009, y + a.r(-.02, .02), h - .001, a.r(.003, .007)) for x, y, h in q[5:] for s in (-1, 1) for _ in range(3)], 0x837d72)
-    rampa(a, q, .0115, 0x8fc0c8, 'agua'); a.torno('agua', 0xa9d2d6, [(.014, 0), (0, .0005)], 18, .158, .073, .0046)
-    # a ponte estreita, sem parapeito, e o caminho que sobe em curvas
-    a.ponte(.0485, -.323, .064, -.213, .004, .0085, 3, .014, 0xcabf9f, arqueada=.007, guarda=False, ogiva=True); a.rochas([(x, y, -.006, a.r(.006, .012)) for x, y in ((.038, -.318), (.06, -.33), (.052, -.212), (.078, -.216), (.03, -.225), (.092, -.232))], 0x8a8478)
-    trilha(a, [(.064, -.214), (.085, -.17), (.05, -.135), (-.01, -.12), (-.02, -.085), (.0, -.05), (0, -.028)], .009, lambda x, y: max(z(x, y), .0032) + .0012, 0xb9a981)
-    for x, y in ((.09, -.168), (.045, -.127), (-.026, -.08), (.012, -.04), (-.012, -.03), (.055, -.21)): lampiao(a, x, y, max(0, z(x, y)), .009, 'luzfria')
-    a.arvores([(x, y, z(x, y), a.r(.024, .044)) for x, y in ((a.r(-.255, .255), a.r(-.08, .22)) for _ in range(150)) if math.hypot(x / .26, (y - .07) / .165) < .97 and not (abs(x) < .115 and -.045 < y < .15) and math.hypot(abs(x) - .142, y - .082) > .03 and math.hypot(abs(x) - .185, y - .035) > .024 and abs(x - .165) > .016 and math.hypot(abs(x) - .12, y + .03) > .015 and not (abs(x) < .06 and y < -.02)], ('pinheiro', 'faia', 'carvalho', 'faia', 'betula')); a.arvores([(s * a.r(.02, .1), a.r(-.045, -.025), 0, a.r(.006, .011)) for s in (-1, 1) for _ in range(16)], 'arbusto'); return a
 
 
 # ------------------------------------------------------------------ Condado
@@ -405,43 +369,6 @@ def dol_guldur(c):
 
 
 # ------------------------------------------------------------------ Argonath
-def rei(a, x, y, z, h, ang, cor):
-    """Rei de pedra: a mão esquerda erguida, com a palma para fora, o machado na direita, elmo e coroa."""
-    E = np.clip(lin(cor) * .92, 0, 1); L = np.clip(lin(cor) * 1.08, 0, 1)
-    with a.em(x, y, z, ang, h):
-        a.torno('reboco', cor, [(.165, 0), (.15, .06), (.128, .22), (.112, .4), (.104, .5), (.118, .58), (.138, .68), (.136, .74), (.1, .785), (.05, .81), (.044, .835)], 24, liso=True, sy=.74)
-        for i in range(17):   # pregas do manto
-            q = PI + PI * (i + .5) / 17 if i % 2 else PI + PI * (i + .5) / 17 + .03; a.tubo('reboco', E if i % 2 else L, [(r * math.cos(q), r * .74 * math.sin(q), zz) for r, zz in ((.168, .0), (.153, .06), (.131, .22), (.114, .4), (.105, .49))], .0105, 5, .006)
-        V = []; ts = np.linspace(-1.25, 1.25, 13)
-        for zz, r in ((0, .2), (.2, .172), (.45, .15), (.66, .152), (.76, .12)): V += [(r * math.sin(t), r * .85 * math.cos(t), zz) for t in ts]
-        i, j = (g.ravel() for g in np.meshgrid(np.arange(4), np.arange(12), indexing='ij')); F = np.c_[i * 13 + j, i * 13 + 13 + j, i * 13 + 14 + j, i * 13 + j + 1]; a.add('reboco', V, F, E); a.add('reboco', V, F[:, ::-1], E)   # capa
-        a.torno('reboco', L, [(.107, 0), (.115, .008), (.115, .026), (.106, .034)], 24, 0, 0, .47, tampa=False, sy=.76); a.caixa('reboco', L, 0, -.088, .465, .035, .016, .042)
-        for s in (-1, 1): a.esfera('reboco', L, s * .128, 0, .725, .052, .05, .045, 10)
-        # cabeça: rosto, nariz, barba, elmo com aletas e coroa
-        a.esfera('reboco', cor, 0, -.012, .872, .05, .056, .066, 14); a.caixa('reboco', cor, 0, -.066, .858, .012, .016, .03, afina=.6); [a.caixa('reboco', E, s * .021, -.0615, .876, .018, .007, .007) for s in (-1, 1)]; a.torno('reboco', E, [(.004, -.075), (.03, -.045), (.04, -.005), (.034, .02)], 10, 0, -.03, .845, sy=.7, liso=True)
-        a.torno('reboco', L, [(.06, 0), (.062, .02), (.058, .05), (.042, .078), (.012, .096), (0, .1)], 16, 0, -.004, .888, liso=True, sy=1.08, tampa=False); a.torno('reboco', L, [(.066, 0), (.07, .022), (.063, .022)], 16, 0, -.004, .893, tampa=False, sy=1.08); [a.caixa('reboco', L, .066 * math.cos(q), -.004 + .071 * math.sin(q), .912, .013, .008, .03, q + PI / 2, afina=.35) for q in np.arange(9) * TAU / 9 - PI / 2]
-        # braço esquerdo (a leste, para quem olha o sul) erguido em advertência
-        a.tubo('reboco', cor, [(.13, 0, .725), (.168, -.05, .69), (.172, -.12, .72), (.166, -.165, .82)], .04, 10, .026); a.tubo('reboco', E, [(.17, -.055, .7), (.172, -.12, .7), (.172, -.13, .63)], .032, 8, .012); a.caixa('reboco', L, .165, -.178, .825, .05, .018, .05); [a.caixa('reboco', L, .148 + .0115 * i, -.18, .873, .0098, .015, (.042, .05, .046, .034)[i]) for i in range(4)]; a.caixa('reboco', L, .136, -.18, .838, .01, .014, .035, .0)
-        # braço direito e o machado
-        a.tubo('reboco', cor, [(-.13, 0, .725), (-.178, -.045, .6), (-.15, -.125, .5)], .04, 10, .026); a.esfera('reboco', L, -.147, -.14, .5, .027, .026, .026, 8); a.tubo('reboco', L, [(-.147, -.145, .0), (-.147, -.145, .69)], .0125, 8)
-        t = np.linspace(-1, 1, 9); lam = np.r_[[(0, .03), (0, -.03)], np.c_[.085 + .022 * (1 - t ** 2), t * .075]]
-        for s in (-1, 1): G = lam * [s, 1]; G = G if s > 0 else G[::-1]; V = np.r_[np.c_[-.147 + G[:, 0], np.full(11, -.153), .615 + G[:, 1]], np.c_[-.147 + G[:, 0], np.full(11, -.137), .615 + G[:, 1]]]; tri = _triangular(G); e = np.arange(11); a.add('reboco', V, tri, L); a.add('reboco', V, tri[:, ::-1] + 11, L); a.add('reboco', V, np.c_[e, e + 11, (e + 1) % 11 + 11, (e + 1) % 11], L); a.add('reboco', V, np.c_[e, (e + 1) % 11, (e + 1) % 11 + 11, e + 11], L)
-
-
-def argonath(c):
-    a = c.atelie(1340); P = 0xaaa392
-    with a.em(ang=.26):
-        for s in (-1, 1):
-            def fz(X, Y):
-                U = np.abs(X); face = .205 + .062 * np.exp(-(Y / .062) ** 4) + .022 * fbm(xyz(Y * 6, s * 3., 1), 3, 7); q = fbm(xyz(X * 6, Y * 6, 5), 4, 9, crista=True) - .9; alto = .2 * suave(np.abs(Y), .68, .16) * suave(U, .8, .33) * (1 + .22 * q); return -.03 + (alto + .03) * suave(U - face, .0, .024) ** .6 + .012 * q * suave(U - face, .02, .08) * suave(U, .8, .6)
-            penhasco(a, fz, min(s * .17, s * .8), -.7, max(s * .17, s * .8), .7, 84, 130, 0x8d8675, 0x5f594e, 0x66773c)
-            x = s * .187; [a.caixa('rustica', np.clip(lin(P) * k, 0, 1), x, 0, zz, w, w, h, bisel=.0025) for zz, w, h, k in ((-.03, .098, .042, .8), (.012, .084, .018, .9), (.03, .074, .012, 1.))]; rei(a, x, 0, .042, .2, PI, P)
-            pp = [(s * a.r(.29, .62), a.r(-.42, .42)) for _ in range(110)]; a.arvores([(px, py, float(fz(np.array(px), np.array(py))) - .002, a.r(.016, .03)) for px, py in pp], ('pinheiro', 'pinheiro', 'abeto', 'betula', 'arbusto'))
-            a.rochas([(s * a.r(.145, .2), y, -.012, a.r(.008, .024)) for y in a.rng.uniform(-.62, .62, 44) if abs(y) > .07], 0x7d7668)
-        [a.navio(x, y, 0, g, .026, 'elfico', 0xd8d2bc, 0x9a9b94, velas=False) for x, y, g in ((.01, .2, -1.6), (-.02, .27, -1.5), (.015, .33, -1.62))]
-    return a
-
-
 # ------------------------------------------------------------------ Dol Amroth, Alqualondë, Pelargir
 def cisne(a, x, y, ang, L):
     """Navio em forma de cisne: casco branco, pescoço curvo, bico de ouro, asas e vela."""

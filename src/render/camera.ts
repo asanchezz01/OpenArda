@@ -14,7 +14,7 @@ export interface Retangulo {
   height: number;
 }
 
-const D_MIN = 1.2;
+const D_MIN = 0.3; // perto o bastante para ver o rosto dos reis das Argonath
 const D_MAX = 22000; // longe o bastante para ver o globo inteiro depois da Queda
 const INCL_MAX = 84;
 
@@ -87,15 +87,16 @@ export class Camera {
       hy = Math.cos(th);
     const cx = s.x - s.d * Math.sin(phi) * hx;
     const cy = s.y - s.d * Math.sin(phi) * hy;
-    let cz = this.alvoZSuave + s.d * Math.cos(phi);
+    const zMira = this.alvoZSuave + (s.alto ?? 0);
+    let cz = zMira + s.d * Math.cos(phi);
     const gz = this.alturaEm(cx, cy);
-    if (cz < gz + 0.25) cz = gz + 0.25;
+    cz = Math.max(cz, gz + Math.min(0.25, s.d * 0.12));
     this.cam.position.set(cx, cy, cz);
     // para vistas quase verticais, o "para cima" acompanha o rumo
     this.cam.up.set(hx * 0.02, hy * 0.02, 1).normalize();
-    this.cam.lookAt(s.x, s.y, this.alvoZSuave);
+    this.cam.lookAt(s.x, s.y, zMira);
     // planos de recorte proporcionais à altura sobre o chão (boa precisão de profundidade)
-    this.cam.near = Math.min(60, Math.max(0.01, (cz - gz) * 0.08));
+    this.cam.near = Math.min(60, Math.max(0.005, (cz - gz) * 0.08));
     this.cam.far = Math.max(20000, s.d * 60);
     this.cam.updateProjectionMatrix();
     this.cam.updateMatrixWorld();
@@ -116,6 +117,7 @@ export class Camera {
   private limitar() {
     const s = this.estado;
     s.d = Math.min(D_MAX, Math.max(D_MIN, s.d));
+    if (s.d > 3 && !this.voo) s.alto = 0;
     s.inclinacao = Math.min(INCL_MAX, Math.max(0, s.inclinacao));
     s.rumo = ((s.rumo % 360) + 360) % 360;
     s.x = Math.min(5200, Math.max(-5200, s.x));
@@ -128,7 +130,8 @@ export class Camera {
    */
   voar(para: Partial<EstadoCamera>, duracao?: number): Promise<boolean> {
     const de = { ...this.estado };
-    const alvo = { ...de, ...para };
+    // o zoom (sem rumo) conserva a altura da mira; uma vista nova volta a mirar o chão
+    const alvo = { ...de, ...para, alto: para.alto ?? (para.rumo === undefined ? de.alto : 0) };
     alvo.d = Math.min(D_MAX, Math.max(D_MIN, alvo.d));
     const dist = Math.hypot(alvo.x - de.x, alvo.y - de.y);
     const dm = dist * 1.1;
@@ -175,6 +178,7 @@ export class Camera {
         x: v.de.x + (v.para.x - v.de.x) * s,
         y: v.de.y + (v.para.y - v.de.y) * s,
         d: Math.exp(ld),
+        alto: (v.de.alto ?? 0) + ((v.para.alto ?? 0) - (v.de.alto ?? 0)) * s,
         rumo: v.de.rumo + angDiff(v.de.rumo, v.para.rumo) * s,
         inclinacao: v.de.inclinacao + (v.para.inclinacao - v.de.inclinacao) * s - Math.sin(Math.PI * s) * Math.min(25, v.b * 12),
       };

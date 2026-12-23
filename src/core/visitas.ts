@@ -10,7 +10,7 @@ interface Destino3d {
   agua?: boolean;
   inicio?: TempoRef;
   fases?: Record<string, string>;
-  pontos?: { nome: string; dx: number; dy: number; rumo: number; inclinacao: number }[];
+  pontos?: { nome: string; dx: number; dy: number; rumo: number; inclinacao: number; d?: number; alto?: number }[];
   texto: string;
   ressalva: string;
 }
@@ -113,14 +113,16 @@ const destinos: Destino3d[] = [
   { id: 'saloes-thranduil', padrao: 'TE:2941', em: [1772, -228.55], vista: [1.7, 350, 65], raio: 0.15,
     texto: 'Uma ponte atravessa o Rio da Floresta até as portas de pedra. O corte revela o salão de pilares, as adegas e a saída fluvial dos barris.',
     ressalva: 'As portas, os pilares e a rota dos barris vêm de O Hobbit. A data, o corte e a planta são interpretações. A maquete fica na margem norte do rio, perto do marcador do atlas.' },
-  { id: 'imladris', padrao: 'TE:3018', vista: [0.95, 28, 62],
+  { id: 'imladris', padrao: 'TE:3018', vista: [1.15, 24, 64],
     pontos: [
-      { nome: 'Casa de Elrond', dx: 0, dy: 0.02, rumo: 18, inclinacao: 66 },
-      { nome: 'Ponte do Bruinen', dx: 0.05, dy: -0.25, rumo: 320, inclinacao: 68 },
-      { nome: 'Alpendre leste', dx: 0.1, dy: 0.02, rumo: 285, inclinacao: 66 },
+      { nome: 'Casa de Elrond', dx: 0, dy: 0.01, rumo: 14, inclinacao: 68, d: 0.42, alto: 0.06 },
+      { nome: 'Pátio do Conselho', dx: 0.09, dy: -0.1, rumo: 335, inclinacao: 66, d: 0.3, alto: 0.05 },
+      { nome: 'Alpendre leste', dx: 0.11, dy: 0.02, rumo: 290, inclinacao: 72, d: 0.3, alto: 0.05 },
+      { nome: 'Cascatas', dx: 0.2, dy: 0.28, rumo: 22, inclinacao: 76, d: 0.42, alto: 0.1 },
+      { nome: 'Ponte do Bruinen', dx: 0.055, dy: -0.26, rumo: 60, inclinacao: 70, d: 0.34, alto: 0.02 },
     ],
-    texto: 'A Última Casa Amiga fica no fundo de um vale apertado, entre pinheiros, faias e carvalhos. Um caminho íngreme desce até a ponte de pedra sem parapeito, e a casa se abre em alpendres e jardins acima do Bruinen.',
-    ressalva: 'O vale escondido, a ponte estreita e os alpendres vêm de O Hobbit, cap. 3, e do Livro II, cap. 1. A planta da casa, as torres e as cascatas são reconstruções artísticas.' },
+    texto: 'A Última Casa Amiga fica no fundo de um vale apertado, sobre um promontório cercado de penhascos e cascatas. Um caminho íngreme desce em curvas, entre pinheiros, faias e carvalhos, até a ponte de pedra sem parapeito. A casa se abre em alpendres e jardins acima do Bruinen.',
+    ressalva: 'O vale escondido, a ponte estreita e os alpendres vêm de O Hobbit, cap. 3, e do Livro II, cap. 1. A planta da casa, as torres, o pátio do Conselho e o desenho dos penhascos e das cascatas são reconstruções artísticas.' },
   { id: 'vila-dos-hobbits', padrao: 'TE:3001', vista: [1.05, 8, 60],
     fases: { 'TE:1601': 'condado', 'TE:3020': 'mallorn' },
     pontos: [
@@ -162,9 +164,13 @@ const destinos: Destino3d[] = [
   { id: 'dol-guldur', padrao: 'TE:2850', vista: [1.9, 330, 63], raio: 0.4,
     texto: 'A fortaleza do Necromante cobre a colina calva de Amon Lanc, no sul da Floresta das Trevas. Em 3019 T.E., Galadriel derruba seus muros e abre os poços.',
     ressalva: 'A colina sem árvores, os poços e a destruição vêm do Apêndice B e de Contos Inacabados. Não há descrição da arquitetura: muros e torres são reconstrução artística.' },
-  { id: 'argonath', padrao: 'TE:3019', em: [1582.52, -1087.5], vista: [1.05, 166, 74],
-    texto: 'Isildur e Anárion guardam a garganta do Anduin, talhados na rocha sobre grandes pedestais. Cada um ergue a mão esquerda em sinal de advertência e segura um machado na direita.',
-    ressalva: 'Os pilares, os gestos, os elmos e as coroas seguem o Livro II, cap. 9. O livro não dá a altura das estátuas. O corte do penhasco e a escala são interpretações.' },
+  { id: 'argonath', padrao: 'TE:3019', em: [1582.52, -1087.5], vista: [1.12, 167, 77],
+    pontos: [
+      { nome: 'Anárion', dx: 0.151, dy: 0.04, rumo: 172, inclinacao: 84, d: 0.36, alto: 0.19 },
+      { nome: 'Isildur', dx: -0.151, dy: -0.04, rumo: 158, inclinacao: 84, d: 0.36, alto: 0.19 },
+    ],
+    texto: 'Isildur e Anárion guardam a garganta do Anduin, talhados na rocha sobre grandes pedestais. Voltados para o Norte, cada um ergue a mão esquerda em sinal de advertência e segura um machado na direita. O tempo gastou os rostos, os elmos e as coroas.',
+    ressalva: 'Os pilares, os gestos, os elmos e as coroas seguem o Livro II, cap. 9. O livro não dá a altura das estátuas nem diz qual rei fica em cada margem. Os trajes, a forma dos penhascos e a escala são interpretações.' },
   { id: 'dol-amroth', padrao: 'TE:3018', em: [1257.65, -1503.25], vista: [1.9, 28, 63], agua: true,
     texto: 'A cidade dos príncipes de Belfalas se ergue sobre um promontório diante da baía, com muralhas claras, a torre voltada para o mar e o porto dos navios-cisne.',
     ressalva: 'O castelo, o príncipe e o emblema do navio e do cisne vêm do Livro V e de Contos Inacabados. A planta, a altura do rochedo e o porto são interpretações.' },
