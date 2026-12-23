@@ -61,6 +61,43 @@ def assar(objs, dist, amostras=24, chao=None, fora=()):
     for o in objs: o.data.color_attributes.active_color = o.data.color_attributes['cor']; o.data.color_attributes.render_color_index = 0
 
 
+# Luz do dia no aplicativo (src/render/lighting.ts, src/render/detalhes.ts), dividida por π como na reflexão difusa.
+SOL, COR_SOL, CEU, SOLO = np.array([-.48, .42, .77]), np.array([1.02, .97, .9]) * 2.9 / math.pi, np.array([.5, .57, .68]) * 2.9 / math.pi, np.array([.2, .18, .14]) * 2.9 / math.pi
+ESCURO = .035   # o que resta da luz do dia onde não se vê o céu
+
+
+def assar_luz(objs, luzes, dist, amostras=24, fora=()):
+    """Para sítios com interiores (`a.luzes`): a cor de cada vértice passa a valer a luz que chega ali, descontada a que o
+    aplicativo vai somar. A luz do dia some onde o céu não alcança, e as lâmpadas iluminam com sombras (Cycles)."""
+    s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.device = 'CPU'; s.cycles.max_bounces = 3; s.render.bake.target = 'VERTEX_COLORS'; s.world = s.world or bpy.data.worlds.new('w'); s.world.use_nodes = True; s.world.node_tree.nodes['Background'].inputs[1].default_value = 0.
+    al = [o for o in objs if o['mat'] not in ('agua', 'vao', 'veu', 'luz', 'luzfria', 'luzmorgul', *fora)]; veus = [o for o in bpy.data.objects if o.get('mat') in ('veu', 'agua') and not o.hide_render]
+    if not al: return
+    for o in veus: o.hide_render = True
+    for o in bpy.data.objects: o.select_set(o in al)
+    bpy.context.view_layer.objects.active = al[0]
+    def ler(o, nome): c = np.empty(len(o.data.vertices) * 4, 'f4'); o.data.color_attributes[nome].data.foreach_get('color', c); return c.reshape(-1, 4)
+    def assa(n, **k):
+        s.cycles.samples = n
+        for o in al: o.data.color_attributes.active_color = o.data.color_attributes.new('luz', 'FLOAT_COLOR', 'POINT')
+        bpy.ops.object.bake(**k); r = [ler(o, 'luz')[:, :3].astype(float) for o in al]
+        for o in al: o.data.color_attributes.remove(o.data.color_attributes['luz'])
+        return r
+    s.world.light_settings.distance = dist; perto = assa(amostras, type='AO'); s.world.light_settings.distance = 1.3; longe = assa(amostras, type='AO'); postas = []
+    for t, pos, *r in luzes:
+        d = bpy.data.lights.new('luz', dict(ponto='POINT', foco='SPOT').get(t, 'AREA')); o = bpy.data.objects.new('luz', d); s.collection.objects.link(o); o.location = pos; postas.append(o)
+        if t == 'ponto': cor, d.energy, d.shadow_soft_size = r
+        else: o.rotation_euler = Vector(r[0]).to_track_quat('-Z', 'Y').to_euler()
+        if t == 'foco': _, d.spot_size, cor, d.energy = r; d.spot_blend = .5; d.shadow_soft_size = .004
+        if t in ('area', 'feixe'): _, (d.size, d.size_y), cor, d.energy = r; d.shape = 'RECTANGLE'; d.spread = math.radians(16 if t == 'feixe' else 170)
+        d.color = cor
+    acesa = assa(amostras * 2, type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}); [bpy.data.objects.remove(o) for o in postas]
+    for o, p, l, q in zip(al, perto, longe, acesa):
+        N = np.empty(len(o.data.vertices) * 3, 'f4'); o.data.vertex_normals.foreach_get('vector', N); N = N.reshape(-1, 3); app = COR_SOL * np.maximum(N @ SOL, 0)[:, None] + SOLO + (CEU - SOLO) * (.5 * N[:, 2:] + .5)
+        dia = (.38 + .62 * np.clip(p[:, :1], 0, 1) ** .9) * (ESCURO + (1 - ESCURO) * atelie.suave(l[:, :1], .03, .55)); c = ler(o, 'cor'); c[:, :3] = np.clip(c[:, :3] * (dia + q / app), 0, 1); o.data.color_attributes['cor'].data.foreach_set('color', c.ravel())
+    for o in veus: o.hide_render = False
+    for o in objs: o.data.color_attributes.active_color = o.data.color_attributes['cor']; o.data.color_attributes.render_color_index = 0
+
+
 def exportar(caminho):
     alfa = [m for m in map(bpy.data.materials.get, ('solo', 'veu')) if m]   # o alfa ligado ao nó faz o exportador descartar COLOR_0
     for m in alfa:
@@ -76,7 +113,7 @@ ESTICAM = {'Base', 'Relevo', 'Rocha', 'Amon Gwareth', 'Escadaria'}   # acompanha
 
 # Vegetação sobre a relva das próprias maquetes: (espécies, plantas por km²).
 BOSQUE = {'menegroth': (('faia', 'faia', 'faia', 'azevinho', 'carvalho'), 1300), 'gondolin': (('arbusto', 'betula', 'carvalho', 'arbusto'), 110), 'nargothrond': (('carvalho', 'faia', 'pinheiro', 'arbusto'), 700), 'armenelos': (('carvalho', 'laburno', 'cipreste', 'arbusto'), 110), 'romenna': (('pinheiro', 'cipreste', 'arbusto'), 260),
-          'andunie': (('betula', 'faia', 'carvalho', 'arbusto'), 500), 'eldalonde': (('perene', 'nevada', 'laburno', 'mallorn'), 600), 'hyarastorni': (('laburno', 'arbusto'), 90), 'emerie': (('arbusto',), 20), 'avallone': (('perene', 'nevada', 'cipreste', 'arbusto'), 200), 'khazad-dum': (('pinheiro', 'arbusto'), 200)}
+          'andunie': (('betula', 'faia', 'carvalho', 'arbusto'), 500), 'eldalonde': (('perene', 'nevada', 'laburno', 'mallorn'), 600), 'hyarastorni': (('laburno', 'arbusto'), 90), 'emerie': (('arbusto',), 20), 'avallone': (('perene', 'nevada', 'cipreste', 'arbusto'), 200)}
 
 
 # O Narog passa pela garganta, 200 m a nordeste do centro da maquete: ali nada cresce.
@@ -200,16 +237,17 @@ def limpar():
 
 
 def principal():
-    ap = argparse.ArgumentParser(); ap.add_argument('--saida'); ap.add_argument('--dump', required=True); ap.add_argument('--previa'); ap.add_argument('--vista', help='d,rumo,inclinacao[,dx,dy,dz]'); ap.add_argument('--sem-glb', action='store_true'); ap.add_argument('--sem-ao', action='store_true'); ap.add_argument('--blend'); ap.add_argument('--exagero', type=float, default=1., help='estica o relevo na prévia, como o aplicativo (2,5), e mostra as plantas'); ap.add_argument('chaves', nargs='+')
+    ap = argparse.ArgumentParser(); ap.add_argument('--saida'); ap.add_argument('--dump', required=True); ap.add_argument('--previa'); ap.add_argument('--vista', help='d,rumo,inclinacao[,dx,dy,dz]'); ap.add_argument('--sem-glb', action='store_true'); ap.add_argument('--sem-ao', action='store_true'); ap.add_argument('--blend'); ap.add_argument('--amostras', type=int, help='troca as amostras do sítio: poucas bastam para um rascunho'); ap.add_argument('--exagero', type=float, default=1., help='estica o relevo na prévia, como o aplicativo (2,5), e mostra as plantas'); ap.add_argument('chaves', nargs='+')
     o = ap.parse_args(sys.argv[sys.argv.index('--') + 1:]); import sitios
     if o.saida: json.dump({k: v.folga for k, v in sitios.SITIOS.items() if v.folga is not None}, open(os.path.join(o.saida, 'folgas.json'), 'w'))
     for ch in o.chaves:
         t0 = time.time(); limpar(); sit = sitios.SITIOS[ch]; d = json.load(open(f'{o.dump}/{sit.planta}.json')); b = open(f'{o.dump}/{sit.planta}.bin', 'rb').read(); d['folga'] = sit.folga; chao = chao_do_dump(d, b)
         a = sit.construir(sitios.Contexto(d, b, chao, o.dump, sit)); objs = objetos(a); tri = sum(len(q.data.polygons) for q in objs); t1 = time.time(); np_ = extras(a, objs, os.path.join(os.path.abspath(o.saida), ch + '.json')) if o.saida else 0
         if not o.sem_ao:
-            for grupo in sit.grupos_de_oclusao(objs):
+            for grupo in sit.grupos_de_oclusao(objs, getattr(a, 'fase_base', None)):
                 for q in objs: q.hide_render = q not in grupo[1]
-                assar(grupo[0], sit.ao, sit.amostras, fora=sit.sem_ao)
+                if getattr(a, 'luzes', None): assar_luz(grupo[0], a.luzes, sit.ao, o.amostras or sit.amostras, fora=sit.sem_ao)
+                else: assar(grupo[0], sit.ao, o.amostras or sit.amostras, fora=sit.sem_ao)
             for q in objs: q.hide_render = False
         t2 = time.time()
         if not o.sem_glb: exportar(os.path.join(os.path.abspath(o.saida), ch + '.glb'))

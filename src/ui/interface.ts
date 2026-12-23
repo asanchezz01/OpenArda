@@ -672,7 +672,7 @@ export class Interface {
           : enquadramento ? { x: v.vista.x + enquadramento.dx, y: v.vista.y + enquadramento.dy, rumo: enquadramento.rumo, inclinacao: enquadramento.inclinacao, d: enquadramento.d ?? 1.2, alto: enquadramento.alto ?? 0 }
           : ponto ? { ...v.vista, x: v.vista.x + ponto.dx, y: v.vista.y + ponto.dy, d: ponto.d } : v.vista;
         const aspecto = Math.min(1, viewport.width / viewport.height);
-        const aspectoMinimo = quadro || enquadramento || acao === 'tumladen-3d' ? 0.8 : nova?.id === 'avallone' ? 0.7 : nova?.id === 'khazad-dum' ? 0.59 : 0;
+        const aspectoMinimo = quadro || enquadramento || acao === 'tumladen-3d' ? 0.8 : nova?.id === 'avallone' ? 0.7 : nova?.id === 'khazad-dum' ? 0.72 : 0;
         a.voar({ ...vista, d: vista.d / Math.max(aspecto, aspectoMinimo) });
         a.renderer.domElement.focus({ preventScroll: true });
         this.aviso(ponto?.nota ?? (enquadramento ? `${v.nome} em 3D · ${enquadramento.nome}` : d.corte ? `${v.nome} em 3D · ${d.corte === 'aberto' ? 'Salões em corte' : 'Vista exterior'}.` : v.aviso), 7000);

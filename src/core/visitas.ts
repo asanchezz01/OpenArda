@@ -8,6 +8,8 @@ interface Destino3d {
   em?: Pt;
   /** Ponto para onde a câmera olha, em relação à maquete (km): no pé da montanha, para o cume caber na tela. */
   mira?: Pt;
+  /** Altura (km) do ponto para onde a câmera olha, nas maquetes altas. */
+  alto?: number;
   raio?: number;
   agua?: boolean;
   inicio?: TempoRef;
@@ -102,16 +104,18 @@ const destinos: Destino3d[] = [
   { id: 'valmar', padrao: 'AA:#aa-silmarils', vista: [2.9, 100, 64], raio: 0.65,
     texto: 'Torres com sinos cercam as praças. O portão de oeste se volta para Ezellohar.',
     ressalva: 'Os sinos, o portão ocidental e a relação com o monte vêm de O Silmarillion. Planta, pórticos e torres são interpretativos.' },
-  { id: 'khazad-dum', padrao: 'TE:3018', em: [1237, -610], vista: [2.16, 12, 47], raio: 0.3,
+  { id: 'khazad-dum', padrao: 'TE:3018', em: [1237, -610], vista: [3, 8, 72], mira: [0.08, 0.05], alto: 0.56, raio: 0.3,
     fases: { 'PE:1': 'durin', 'SE:750': 'integra', 'TE:1981': 'abandonado', 'TE:2989': 'balin', 'TE:2994': 'ruinas-de-balin', 'TE:3018': 'lago', 'TE:3019': 'lago-ponte-partida' },
     pontos: [
-      { nome: 'Entrada oeste', dx: -0.43, dy: -0.008, rumo: 74, inclinacao: 59 },
-      { nome: 'Câmara de Mazarbul', dx: 0.086, dy: 0.278, rumo: 335, inclinacao: 28 },
-      { nome: 'Ponte de Durin', dx: 0.53, dy: -0.05, rumo: 358, inclinacao: 54 },
-      { nome: 'Primeiro Salão', dx: 0.706, dy: -0.075, rumo: 52, inclinacao: 66, d: 0.34, alto: 0.09 },
+      { nome: 'Entrada oeste', dx: -0.96, dy: -0.17, rumo: 88, inclinacao: 80, d: 0.55, alto: 0.075 },
+      { nome: 'Vigésimo Primeiro Salão', dx: -0.28, dy: 0.02, rumo: 4, inclinacao: 76, d: 0.66, alto: 0.58 },
+      { nome: 'Câmara de Mazarbul', dx: 0.096, dy: -0.22, rumo: 350, inclinacao: 66, d: 0.32, alto: 0.475 },
+      { nome: 'Ponte de Durin', dx: 0.67, dy: -0.15, rumo: 0, inclinacao: 76, d: 0.5, alto: 0.27 },
+      { nome: 'Primeiro Salão', dx: 0.865, dy: -0.01, rumo: 4, inclinacao: 80, d: 0.38, alto: 0.31 },
+      { nome: 'Grandes Portões', dx: 0.97, dy: -0.17, rumo: 295, inclinacao: 70, d: 1.3, alto: 0.25 },
     ],
-    texto: 'O corte vai das Portas de Durin e da escadaria ocidental aos Grandes Portões no leste. O Vigésimo Primeiro Salão fica acima do Segundo Salão, de onde a ponte estreita cruza o abismo. Em Mazarbul, a luz entra por um poço oriental e incide sobre o túmulo de Balin. Em 3019 T.E., a ponte aparece desabada.',
-    ressalva: 'A travessia e o túmulo seguem A Sociedade do Anel, Livro II, caps. 4 e 5. O corte comprime as distâncias, e a geologia, as proporções e o acabamento da cantaria são reconstruções artísticas.' },
+    texto: 'A montanha aparece aberta ao sul. A oeste, dois azevinhos ladeiam as Portas de Durin, desenhadas em ithildin diante do lago escuro. Uma longa escada sobe ao Vigésimo Primeiro Salão, com sua floresta de pilares, e à Câmara de Mazarbul, onde um facho de luz cai sobre o túmulo de Balin. Mais abaixo, a ponte estreita e sem parapeito cruza o abismo entre o Segundo e o Primeiro Salão, iluminado pelas janelas altas do leste. As lâmpadas dos Anões se apagam em 1981 T.E., e a ponte aparece partida em 3019 T.E.',
+    ressalva: 'A travessia, as portas, o túmulo e a ponte seguem A Sociedade do Anel, Livro II, caps. 4 e 5. O corte aproxima lugares que ficam a quilômetros um do outro. São interpretação a planta, as proporções, as galerias das minas, o fogo no fundo do abismo e os guardiões dos Grandes Portões. A penumbra e o clarão das brasas lembram os filmes.' },
   { id: 'erebor', padrao: 'TE:2941', em: [1816, -192], vista: [2.7, 350, 65], raio: 0.45,
     fases: { 'TE:1999': 'thrain', 'TE:2210': 'abandonado', 'TE:2590': 'integra', 'TE:2770': 'smaug', 'TE:2941': 'restaurada' },
     texto: 'A Porta Principal se abre acima do Rio Corrente. O corte distingue o salão ativo, o abandono e o tesouro acumulado na fase de Smaug.',
@@ -310,7 +314,7 @@ export const NOVAS_VISITAS = destinos.map((d) => {
   const lugar = lugarPorId.get(d.id)!;
   const [x, y] = d.em ?? lugar.em;
   const [distancia, rumo, inclinacao] = d.vista;
-  const vista: Vista = { x: x + (d.mira?.[0] ?? 0), y: y + (d.mira?.[1] ?? 0), d: distancia, rumo, inclinacao };
+  const vista: Vista = { x: x + (d.mira?.[0] ?? 0), y: y + (d.mira?.[1] ?? 0), d: distancia, rumo, inclinacao, ...(d.alto && { alto: d.alto }) };
   const inicio = tempo.fronteira(d.inicio, -Infinity);
   const periodos = d.periodos?.map(([de, fase]) => [tempo.fronteira(de, -Infinity), fase] as const);
   const fase = periodos

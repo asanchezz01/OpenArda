@@ -116,7 +116,7 @@ ESPECIES = ['carvalho', 'faia', 'betula', 'salgueiro', 'pinheiro', 'abeto', 'cip
 class Atelie:
     def __init__(s, semente=1, escala=1.0):
         s.partes, s.nos, s.plantas = {}, {'Cidade': (None, np.eye(4))}, {}
-        s.no, s.pilha, s.escala, s.rng, s.moldes = 'Cidade', [np.eye(4)], escala, np.random.default_rng(semente), {}
+        s.no, s.pilha, s.escala, s.rng, s.moldes = 'Cidade', [np.eye(4)], escala, np.random.default_rng(semente), {}; s.ladrilho = {}   # tamanhos próprios do sítio, em km, por material
 
     # -------------------------------------------------------------- estado
     @contextmanager
@@ -608,7 +608,7 @@ class Atelie:
             if mat in SEM_TEXTURA: UV = np.zeros((len(V), 2))
             else:
                 pl = np.isfinite(Q[:, 0]); q = Q[pl]; T = np.c_[-q[:, 1], q[:, 0], np.zeros(len(q))]; l = np.linalg.norm(T, axis=1); T = np.where((l > .05)[:, None], T / np.maximum(l, 1e-9)[:, None], [[1., 0, 0]]); B = np.cross(q, T)
-                UV = UV.copy(); UV[pl] = np.c_[(V[pl] * T).sum(1), (V[pl] * B).sum(1)]; UV /= LADRILHO[mat] * s.escala
+                UV = UV.copy(); UV[pl] = np.c_[(V[pl] * T).sum(1), (V[pl] * B).sum(1)]; UV /= s.ladrilho.get(mat, LADRILHO[mat] * s.escala)
             out[no, mat] = V, N, C, UV, F
         return out
 

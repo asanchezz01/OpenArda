@@ -5,6 +5,7 @@ import enriquecer
 import ermos as E
 import fortalezas as F
 import imladris as I
+import khazad_dum as K
 import natureza as N
 import natureza_terceira as T
 import povoados as V
@@ -16,11 +17,11 @@ class Sitio:
     def __init__(s, planta, fn, escala=1., ao=.05, folga=.007, amostras=24, fases=None, sem_ao=()):
         s.planta, s.fn, s.escala, s.ao, s.folga, s.amostras = planta, fn, escala, ao, folga, amostras; s.fase = planta.split('--')[1]; s.fases = fases; s.sem_ao = sem_ao   # materiais que a oclusão não toca
     def construir(s, ctx): return s.fn(ctx)
-    def grupos_de_oclusao(s, objs):
-        """Cada conjunto de fases recebe a oclusão só do que existe junto com ele."""
+    def grupos_de_oclusao(s, objs, base=None):
+        """Cada conjunto de fases recebe a oclusão só do que existe junto com ele; as peças fixas, a do que existe na fase `base`."""
         regra = lambda o: o['no'][3:].split('#')[0].split('|') if o['no'].startswith('se:') else None; conj = {}
         for o in objs: conj.setdefault(tuple(regra(o) or ()), []).append(o)
-        return [(g, {o for o in objs if regra(o) is None or (k[-1] if k else s.fase) in regra(o)}) for k, g in conj.items()]
+        return [(g, {o for o in objs if regra(o) is None or (k[-1] if k else base or s.fase) in regra(o)}) for k, g in conj.items()]
     def ocultos_na_previa(s, a): return {n for n in a.nos if n.startswith('se:') and s.fase not in n[3:].split('#')[0].split('|')}
 
 
@@ -51,6 +52,9 @@ sitio('orfalch-echor', 'seis sete abandonado', E.orfalch, escala=.7)
 sitio('rammas-echor', 'ativo ruina', E.rammas, escala=1.5)
 sitio('meneltarma', 'ativo', E.meneltarma, escala=1.2)
 sitio('imladris', 'ativo', I.imladris, escala=.3, ao=.03, folga=.006, sem_ao=('solo',))
+# Dois arquivos: o reino com as lâmpadas acesas e Moria às escuras; empacotar.mjs liga as demais fases a eles.
+SITIOS['khazad-dum--integra'] = Sitio('khazad-dum--integra', K.khazad_dum, .42, .03, .006, 24, ['durin', 'integra'], sem_ao=('solo',))
+SITIOS['khazad-dum--lago'] = Sitio('khazad-dum--lago', K.khazad_dum, .42, .03, .006, 24, ['abandonado', 'balin', 'ruinas-de-balin', 'lago', 'lago-ponte-partida'], sem_ao=('solo',))
 sitio('vila-dos-hobbits', 'condado mallorn', V.vila_dos_hobbits, escala=.35, ao=.02, folga=.006, sem_ao=('solo',))
 sitio('isengard', 'jardim saruman inundada', V.isengard, escala=.8, folga=.01)
 sitio('bri', 'ativo', V.bri, escala=.4, ao=.025, folga=.008, sem_ao=('solo',))
@@ -84,7 +88,6 @@ refeito('armenelos', 'nimloth templo', 'nimloth', .45)
 refeito('romenna', 'barcos navios fieis', 'navios', .45)
 refeito('menegroth', 'integra saqueada destruida', 'integra', .4)
 refeito('nargothrond', 'integra ponte glaurung abandonada', 'ponte', .35)
-refeito('khazad-dum', 'durin integra abandonado balin ruinas-de-balin lago lago-ponte-partida', 'lago', .6)
 refeito('andunie', 'porto senhorio', 'senhorio', .5)
 refeito('avallone', 'ativo', 'ativo', .55)
 refeito('eldalonde', 'eldar sombra', 'eldar', .45)

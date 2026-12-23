@@ -246,10 +246,10 @@ O desenho de Tolkien orienta a parede rochosa da entrada oeste. Ted Nasmith ofer
 | Grupo | Sítios | Scripts |
 | --- | --- | --- |
 | Remodelados desde o início | Barad-dûr, Minas Ithil/Morgul, Carn Dûm, Angband, Annúminas, Fornost, Ost-in-Edhil, Osgiliath, Tirion, Valmar, Mithlond, Tol Uinen, Grande Armada, Erebor, Salões de Thranduil, corte de Nargothrond, Abismo de Helm, Caras Galadhon, Orfalch Echor, Rammas Echor, Meneltarma, Minas Tirith, Edoras | `fortalezas.py`, `cidades.py`, `ermos.py`, `reinos.py` |
-| Obras próprias | Imladris e Argonath | `imladris.py`, `argonath.py`, `escultura.py` |
+| Obras próprias | Imladris, Argonath e Khazad-dûm | `imladris.py`, `argonath.py`, `khazad_dum.py`, `escultura.py` |
 | Acrescentados em 23 de dezembro de 2026 | Vila dos Hobbits, Isengard, Bri, Esgaroth, Valle, Amon Sûl, Dol Guldur, Dol Amroth, Alqualondë, Pelargir, Vinyamar, Morannon, Himring, Tol Sirion | `povoados.py` |
 | Paisagens das fotografias, em 23 de dezembro de 2026 | As 30 da seção [Paisagens das fotografias](#paisagens-das-fotografias) | `natureza.py`, `natureza_terceira.py` |
-| Refeitos peça a peça sobre a planta existente | Gondolin, Armenelos, Rómenna, Menegroth, Nargothrond, Khazad-dûm, Andúnië, Avallónë, Eldalondë, Nindamos, Emerië, Hyarastorni, Noirinan | `enriquecer.py` |
+| Refeitos peça a peça sobre a planta existente | Gondolin, Armenelos, Rómenna, Menegroth, Nargothrond, Andúnië, Avallónë, Eldalondë, Nindamos, Emerië, Hyarastorni, Noirinan | `enriquecer.py` |
 
 No topo do Meneltarma só a estrada foi refeita. O santuário ficava a céu aberto e nunca teve construção.
 
@@ -260,6 +260,19 @@ No topo do Meneltarma só a estrada foi refeita. O santuário ficava a céu aber
 **Imladris.** `imladris.py` modela o vale inteiro: o promontório sobre o Bruinen, os penhascos, três cascatas, a descida em curvas até a ponte sem parapeito, a casa em alas, o alpendre leste, o pátio do Conselho e os pavilhões. O leito do rio é copiado do aplicativo (`RIO`). Se o Bruinen mudar em `data/terreno.json`, atualize essa lista e monte o modelo de novo. A planta da casa é interpretação.
 
 A câmera chega a 300 m do alvo (antes, 1,2 km), e os pontos de visita aceitam distância (`d`) e altura do alvo (`alto`) próprias.
+
+### Khazad-dûm
+
+**Refeita em 23 de dezembro de 2026.** A versão anterior espalhava blocos soltos sobre a relva, sem montanha nem escuridão. A nova segue as duas fotografias do atlas (a Porta Oeste e o Primeiro Salão), o Livro II, caps. 4 e 5, de *A Sociedade do Anel* e o clima dos filmes.
+
+`khazad_dum.py` esculpe a montanha por volume e a abre ao sul. Dentro ficam a escadaria do oeste, o Vigésimo Primeiro Salão, Mazarbul, a caverna das escadas, o Segundo Salão com a fenda de fogo, o abismo com a ponte, o Primeiro Salão com as janelas altas e os Grandes Portões. Embaixo, galerias de mina e veios de mithril.
+
+- **Luz.** O aplicativo só tem a luz do dia, sem sombras. `assar_luz`, em `montar.py`, apaga essa luz onde o céu não alcança e grava nos vértices a das lâmpadas, das brasas e das janelas. As luzes são declaradas em `a.luzes` (`ponto`, `foco`, `area`, `feixe`). Os fachos visíveis são malhas translúcidas do material `veu`.
+- **Dois arquivos.** `khazad-dum--integra` é o reino com as lâmpadas acesas, até 1980 T.E. `khazad-dum--lago` é Moria às escuras, com as fases de Balin, do lago e da ponte partida. `empacotar.mjs` liga as outras fases a esses dois.
+- **Chão.** A maquete tem uma saia de cascalho e relva que some no relevo do atlas. O fundo do abismo precisa ficar acima do relevo exagerado (`FUNDO`).
+- **Interpretações.** A planta, as proporções, as minas, o fogo no fundo do abismo, os guardiões dos portões e os tentáculos do Vigia.
+
+Para um rascunho rápido, use `--amostras 5` em `montar.py`.
 
 ### Paisagens das fotografias
 
@@ -287,11 +300,11 @@ São interpretações do atlas as escalas, reduzidas para tudo caber numa vista,
 ```bash
 mkdir -p /tmp/arda/glb /tmp/arda/previa
 npx vite-node scripts/blender/exportar-plantas.ts /tmp/arda/plantas
-blender -b -P scripts/blender/montar.py -- --dump /tmp/arda/plantas --saida /tmp/arda/glb --previa /tmp/arda/previa tirion--ativo khazad-dum
-node scripts/blender/empacotar.mjs /tmp/arda/glb tirion--ativo khazad-dum
+blender -b -P scripts/blender/montar.py -- --dump /tmp/arda/plantas --saida /tmp/arda/glb --previa /tmp/arda/previa tirion--ativo menegroth
+node scripts/blender/empacotar.mjs /tmp/arda/glb tirion--ativo menegroth
 ```
 
-As chaves (`tirion--ativo`, `khazad-dum`) são as de `scripts/blender/sitios.py`: `sítio--fase` quando cada fase tem seu arquivo, ou só `sítio` quando um arquivo reúne todas. Nesse caso, os nós `se:fase|fase` aparecem apenas nas fases citadas. As texturas de `public/texturas3d` vêm de `texturas.py`.
+As chaves (`tirion--ativo`, `menegroth`) são as de `scripts/blender/sitios.py`: `sítio--fase` quando cada fase tem seu arquivo, ou só `sítio` quando um arquivo reúne todas. Nesse caso, os nós `se:fase|fase` aparecem apenas nas fases citadas. As texturas de `public/texturas3d` vêm de `texturas.py`.
 
 Se a planta procedural ou o relevo sob um sítio mudar, exporte as plantas e monte o modelo de novo. O teste `tests/modelos.test.ts` acusa fases sem modelo e arquivos sem uso, mas não percebe uma maquete desatualizada.
 
