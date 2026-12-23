@@ -139,8 +139,8 @@ export function fichaSenhorios(app: App): string {
 
 function cartaoGaleria(p: Pessoa, relacoes = false): string {
   const r = retratoDe(p.id);
-  const com = relacoes ? p.casa?.map((q) => chip(q)).join(' ') : '';
-  const servico = relacoes ? p.servo_de?.map((q) => chip(q)).join(' ') : '';
+  const com = relacoes ? (p.casa ?? []).map((q) => chip(q)).join(' ') : '';
+  const servico = relacoes ? (p.servo_de ?? []).map((q) => chip(q)).join(' ') : '';
   const busca = norm([p.nome, p.epiteto, ...(p.outros_nomes ?? [])].filter(Boolean).join(' '));
   return `<li class="valar-cartao povo-${p.povo}" data-personagem="${esc(busca)}">
     ${r ? foto(p.id, 96, true) : `<button type="button" class="valar-sem-retrato" data-acao="sel" data-sel="linhagem:${esc(p.id)}" aria-label="Abrir ficha de ${esc(p.nome)}"><i class="povo-sinal" aria-hidden="true"></i>${esc(p.nome[0] ?? '')}</button>`}

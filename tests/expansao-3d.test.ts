@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import type { App } from '../src/app';
 import { estadoTerreno, lugarPorId, reinoPorId, tempo, terreno } from '../src/core/data';
-import { COLINA_MENEGROTH, MARGEM_NARGOTHROND, VISTA_TUMLADEN, faseTumladen } from '../src/core/detalhes';
+import { COLINA_MENEGROTH, MARGEM_NARGOTHROND, VISTA_TUMLADEN, faseGondolin } from '../src/core/detalhes';
 import { GRUPOS_3D, NOVAS_VISITAS, PORTOES_ECHOR } from '../src/core/visitas';
 import { maquete } from '../src/render/arquitetura';
 import { DetalhesReinos } from '../src/render/detalhes';
@@ -121,8 +121,8 @@ describe('expansão dos reinos em 3D', () => {
     expect(vale.altura(x - 14, y)).toBeCloseTo(vale.altura(x + 14, y), 1);
     expect(vale.altura(x - 42, y)).toBeGreaterThan(vale.altura(x - 14, y) + 0.4);
     expect(vale.altura(x, y)).toBeGreaterThan(vale.altura(x - 14, y) + 0.2);
-    expect(faseTumladen(tempo.cursor('PE:586'))).toBe('ativo');
-    expect(faseTumladen(tempo.cursor('PE:587'))).toBeNull();
+    expect(faseGondolin(tempo.cursor('PE:586'))).toBe('ruinas');
+    expect(faseGondolin(tempo.cursor('PE:587'))).toBeNull();
     expect(relevo(tempo.cursor('PE:587')).distCosta(x, y)).toBeLessThan(0);
   });
 

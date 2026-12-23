@@ -482,6 +482,7 @@ kbd {
   left: 0;
   top: 0;
   pointer-events: auto;
+  touch-action: none;
   background: none;
   border: 0;
   padding: 2px 3px;

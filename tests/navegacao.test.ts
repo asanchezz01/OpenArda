@@ -631,3 +631,33 @@ describe('linha do tempo', () => {
     expect(app.definirTempo).toHaveBeenLastCalledWith(t, { arrastando: false });
   });
 });
+
+describe('links dos menus', () => {
+  it('todo link de conteúdo, a partir dos menus, abre a ficha certa', () => {
+    const vistos = new Set<string>(), fila: Record<string, string>[] = [], falhas: string[] = [];
+    const colher = () => document.querySelectorAll<HTMLElement>('[data-acao]').forEach((b) => {
+      const chave = JSON.stringify(b.dataset);
+      if (!vistos.has(chave)) { vistos.add(chave); fila.push({ ...b.dataset } as Record<string, string>); }
+    });
+    // as demais ações mexem só no mapa ou no tempo
+    const destino = (d: Record<string, string>): string | undefined => ({
+      sel: d.sel, evento: `evento:${d.id}`, fonte: `fonte:${d.id}`, visitar: `lugar:${d.id}`, 'ir-reino': `reino:${d.id}`,
+      jornadas: 'jornadas', eras: 'eras', linhagens: 'linhagens', valar: 'valar', personagens: 'personagens', fontes: 'fontes', 'catalogo-3d': 'catalogo-3d',
+    })[d.acao];
+    const atual = () => (ui as unknown as { conteudoAtual: string }).conteudoAtual;
+    colher();
+    for (let d = fila.shift(); d; d = fila.shift()) {
+      const esperado = destino(d);
+      if (!esperado) continue;
+      ui.fecharPainel();
+      const { acao, ...dados } = d;
+      ui.executar(acao, dados);
+      const titulo = el('#painel h2')?.textContent?.trim();
+      if (el('#painel').hidden || atual() !== esperado || !titulo) falhas.push(`${JSON.stringify(d)} não abriu`);
+      if (/\bundefined\b|\bNaN\b|\[object /.test(el('#painel').textContent!)) falhas.push(`${esperado} mostra um valor vazio`);
+      colher();
+    }
+    expect(falhas).toEqual([]);
+    expect(vistos.size).toBeGreaterThan(1000);
+  });
+});

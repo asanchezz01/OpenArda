@@ -35,3 +35,43 @@ describe('câmera perto das maquetes', () => {
     }
   });
 });
+
+describe('gestos que começam sobre um rótulo', () => {
+  const evento = (tipo: string, x: number, y: number) => Object.assign(new MouseEvent(tipo, { bubbles: true, cancelable: true, clientX: x, clientY: y }), { pointerId: 1, pointerType: 'touch' });
+  const comRotulo = () => {
+    const mapa = document.createElement('div'), camada = document.createElement('div'), rotulo = document.createElement('button');
+    mapa.setPointerCapture = () => {};
+    camada.append(rotulo);
+    document.body.replaceChildren(mapa, camada);
+    const c = new Camera(mapa, 1.6);
+    c.reduzirMovimento = true;
+    c.viewport = () => new DOMRect(0, 0, 900, 600);
+    c.acompanhar(camada);
+    let cliques = 0;
+    rotulo.addEventListener('click', () => cliques++);
+    return { c, mapa, rotulo, cliques: () => cliques };
+  };
+
+  it('a roda aproxima o mapa', () => {
+    const { c, rotulo } = comRotulo();
+    const d = c.estado.d;
+    rotulo.dispatchEvent(new WheelEvent('wheel', { deltaY: -240, clientX: 450, clientY: 300, bubbles: true, cancelable: true }));
+    expect(c.estado.d).toBeLessThan(d);
+  });
+
+  it('o arrasto move o mapa e não abre a ficha; o toque simples abre', () => {
+    const { c, mapa, rotulo, cliques } = comRotulo();
+    c.aplicar();
+    const { x, y } = c.estado;
+    rotulo.dispatchEvent(evento('pointerdown', 450, 300));
+    rotulo.dispatchEvent(evento('pointermove', 520, 340));
+    mapa.dispatchEvent(evento('pointerup', 520, 340));
+    rotulo.click();
+    expect(Math.hypot(c.estado.x - x, c.estado.y - y)).toBeGreaterThan(1);
+    expect(cliques()).toBe(0);
+    rotulo.dispatchEvent(evento('pointerdown', 450, 300));
+    rotulo.dispatchEvent(evento('pointerup', 451, 300));
+    rotulo.click();
+    expect(cliques()).toBe(1);
+  });
+});

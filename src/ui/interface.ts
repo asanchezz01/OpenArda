@@ -12,12 +12,12 @@ import { htmlEpocasDoLugar, montarListaLugares } from './lugares';
 import { esc, guardar, h, ler, listaFontes, miniatura } from './util';
 import { lerLink, montarLink } from './url';
 import { regimeDe } from '../render/lighting';
-import { faseArmenelos, faseEdoras, faseGondolin, faseMenegroth, faseMinasTirith, faseNargothrond, VISTA_NARGOTHROND, faseRomenna, faseTumladen, VISTA_ARMENELOS, VISTA_MENEGROTH, VISTA_EDORAS, VISTA_GONDOLIN, VISTA_MINAS_TIRITH, VISTA_ROMENNA, VISTA_TUMLADEN } from '../core/detalhes';
+import { faseArmenelos, faseEdoras, faseGondolin, faseMenegroth, faseMinasTirith, faseNargothrond, VISTA_NARGOTHROND, faseRomenna, VISTA_ARMENELOS, VISTA_MENEGROTH, VISTA_EDORAS, VISTA_GONDOLIN, VISTA_MINAS_TIRITH, VISTA_ROMENNA, VISTA_TUMLADEN } from '../core/detalhes';
 import { GRUPOS_3D, NOVAS_VISITAS, PONTOS_GONDOLIN, PORTOES_ECHOR } from '../core/visitas';
 
 const VISITAS_3D: Record<string, { nome: string; fase: (t: number) => string | null; vista: Vista; padrao: string; aviso: string }> = {
   'gondolin-3d': { nome: 'Gondolin', fase: faseGondolin, vista: VISTA_GONDOLIN, padrao: 'PE:400', aviso: 'Gondolin em 3D · Reconstrução artística. A linha do tempo alterna construção, cidade íntegra e ruínas.' },
-  'tumladen-3d': { nome: 'Tumladen', fase: faseTumladen, vista: VISTA_TUMLADEN, padrao: 'PE:400', aviso: 'Tumladen em 3D · Aproxime para ver Gondolin e os portões de Orfalch Echor.' },
+  'tumladen-3d': { nome: 'Tumladen', fase: faseGondolin, vista: VISTA_TUMLADEN, padrao: 'PE:400', aviso: 'Tumladen em 3D · Aproxime para ver Gondolin e os portões de Orfalch Echor.' },
   'edoras-3d': { nome: 'Edoras', fase: faseEdoras, vista: VISTA_EDORAS, padrao: 'TE:3018', aviso: 'Edoras em 3D · Reconstrução artística. A colina, as muralhas e Meduseld seguem a descrição; a linha do tempo mostra os túmulos dos reis e o Longo Inverno.' },
   'menegroth-3d': { nome: 'Menegroth', fase: faseMenegroth, vista: VISTA_MENEGROTH, padrao: 'PE:400', aviso: 'Menegroth em 3D · Reconstrução artística. Um corte abre a colina para mostrar os salões de pilares em forma de faia; a linha do tempo mostra o saque e a destruição.' },
   'nargothrond-3d': { nome: 'Nargothrond', fase: faseNargothrond, vista: VISTA_NARGOTHROND, padrao: 'PE:400', aviso: 'Nargothrond em 3D · Reconstrução artística. Fachadas escavadas na garganta do Narog; a linha do tempo mostra a ponte de Túrin, Glaurung diante das portas e o abandono.' },

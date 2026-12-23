@@ -119,6 +119,8 @@ export class App {
     rotB.className = 'camada-rotulos lado-b';
     host.appendChild(rotA);
     host.appendChild(rotB);
+    this.camera.acompanhar(rotA);
+    this.camera.acompanhar(rotB);
     this.A = mk(rotA);
     this.B = mk(rotB);
     this.B.sistema.grupo.visible = false;

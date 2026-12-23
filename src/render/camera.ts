@@ -71,6 +71,37 @@ export class Camera {
     });
   }
 
+  /**
+   * Os rótulos ficam por cima do mapa. A roda, o arrasto e a pinça que começam sobre um nome
+   * continuam valendo para o mapa; só o toque simples fica com o rótulo.
+   */
+  acompanhar(camada: HTMLElement) {
+    const espera = new Map<number, PointerEvent>();
+    let arrastou = false;
+    camada.addEventListener('wheel', this.onWheel, { passive: false });
+    camada.addEventListener('contextmenu', (e) => e.preventDefault());
+    camada.addEventListener('pointerdown', (e) => {
+      arrastou = false;
+      espera.set(e.pointerId, e);
+    });
+    // no documento: o mouse rápido sai do rótulo antes do primeiro movimento
+    const doc = camada.ownerDocument;
+    doc.addEventListener('pointermove', (e) => {
+      const inicio = espera.get(e.pointerId);
+      if (!inicio || Math.hypot(e.clientX - inicio.clientX, e.clientY - inicio.clientY) <= 6) return;
+      espera.delete(e.pointerId);
+      arrastou = true;
+      this.onDown(inicio);
+      this.onMove(e);
+    });
+    for (const fim of ['pointerup', 'pointercancel'] as const) doc.addEventListener(fim, (e) => espera.delete(e.pointerId));
+    camada.addEventListener('click', (e) => {
+      if (!arrastou) return;
+      arrastou = false;
+      e.stopPropagation();
+    }, true);
+  }
+
   get emVoo() {
     return !!this.voo;
   }
