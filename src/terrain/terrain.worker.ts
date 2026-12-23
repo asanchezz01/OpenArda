@@ -75,6 +75,19 @@ function gerar(modelo: ModeloTerreno, m: MsgTile) {
       }
     }
   }
+  // a espécie da mata avança sobre os vértices sem árvores, para a cor da borda não puxar para outra espécie
+  for (let v = 0; v < 2; v++) {
+    const antes = extra.slice();
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const k = j * n + i;
+      if (bio[k * 4] > 0 || antes[k * 4 + 1]) continue;
+      let melhor = 0;
+      for (const o of [i ? k - 1 : k, i < n - 1 ? k + 1 : k, j ? k - n : k, j < n - 1 ? k + n : k]) {
+        const q = bio[o * 4] || (antes[o * 4 + 1] ? 1e-3 : 0);
+        if (q > melhor) { melhor = q; extra[k * 4 + 1] = antes[o * 4 + 1]; }
+      }
+    }
+  }
   const grad = new Float32Array(n * n * 2);
   for (let j = 0; j < n; j++)
     for (let i = 0; i < n; i++) {

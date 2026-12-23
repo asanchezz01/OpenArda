@@ -11,7 +11,9 @@ MATA = {
     'minas-anor': (('pinheiro', 'carvalho', 'arbusto', 'arbusto'), 420), 'minas-ithil': (('cedro', 'cipreste', 'oliveira', 'arbusto'), 480), ('minas-ithil', 'morgul'): (('morta', 'arbusto'), 70), 'osgiliath': (('carvalho', 'salgueiro', 'arbusto'), 160),
     'annuminas': (('pinheiro', 'betula', 'arbusto'), 420), 'fornost': (('arbusto', 'arbusto', 'carvalho', 'betula'), 170), 'ost-in-edhil': (('azevinho',), 420), 'carn-dum': (('morta',), 30), 'barad-dur': (('arbusto',), 0), 'angband': (('morta',), 0), 'edoras': (('arbusto', 'carvalho'), 60),
     'erebor': (('pinheiro', 'pinheiro', 'abeto', 'arbusto'), 420), ('erebor', 'smaug'): (('morta',), 40), ('erebor', 'abandonado'): (('morta',), 40), 'saloes-thranduil': (('faia', 'faia', 'carvalho', 'abeto'), 1000), 'abismo-de-helm': (('pinheiro', 'abeto', 'arbusto'), 300),
-    'tirion': (('nevada', 'faia', 'cipreste', 'perene'), 300), 'valmar': (('laburno', 'faia', 'perene'), 220), 'caras-galadhon': (('arbusto',), 25), 'mithlond': (('betula', 'arbusto'), 300)}
+    'tirion': (('nevada', 'faia', 'cipreste', 'perene'), 300), 'valmar': (('laburno', 'faia', 'perene'), 220), 'caras-galadhon': (('arbusto',), 25), 'mithlond': (('betula', 'arbusto'), 300),
+    'imladris': (('pinheiro', 'faia', 'carvalho', 'pinheiro'), 900), 'vila-dos-hobbits': (('carvalho', 'pomar', 'arbusto'), 120), 'isengard': (('arbusto', 'carvalho'), 60), ('isengard', 'saruman'): (('morta', 'arbusto'), 40), 'bri': (('carvalho', 'arbusto', 'faia'), 150),
+    'valle': (('arbusto', 'carvalho', 'betula'), 160), ('valle', 'ruina'): (('morta', 'arbusto'), 70), 'amon-sul': (('arbusto', 'arbusto', 'betula'), 200), 'dol-guldur': (('morta',), 110), ('dol-guldur', 'ruina'): (('morta', 'arbusto'), 110), 'vinyamar': (('betula', 'pinheiro', 'arbusto'), 220), 'himring': (('arbusto',), 40)}
 
 
 class Contexto:

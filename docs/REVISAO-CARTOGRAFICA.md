@@ -32,6 +32,15 @@ As fronteiras dos reinos acompanham o novo registro espacial, conservando suas f
 
 A continuação do Gelion ao sul do recorte de Beleriand é inferida e está marcada dessa forma nos dados. Tolfalas é desenhada na configuração do continente posterior à Guerra da Ira; esse início de cobertura não é uma data literária de formação da ilha. Altitudes, larguras das cristas, vegetação fina e extrapolações da geografia para outras épocas continuam sendo reconstruções.
 
+## Relevo e rios (23 de dezembro de 2026)
+
+- **Rios:** cada rio cava o próprio vale e desce da nascente à foz. Nas confluências, o rio maior acompanha a baixada do afluente, e o afluente não desce abaixo dele. De longe, os cursos aparecem em curva, não em segmentos retos.
+- **Lagos:** a margem desce até a água sem degrau. Os níveis do Núrnen (0,30 → 0,10 km), do Lago Longo (0,15 → 0,08 km) e do Lórellin (0,30 → 0,26 km) estavam acima da terra em volta e foram baixados.
+- **Montanhas:** encostas de rocha, com neve apenas nos cumes. As cinzas de Mordor cobrem Gorgoroth e o vale de Udûn, e a terra em volta do Núrnen é seca, sem cinzas.
+- **Exceções:** sob as maquetes antigas (Osgiliath e Minas Ithil, por exemplo) o relevo anterior foi mantido, e ali um rio pode variar algumas dezenas de metros. As altitudes continuam sendo inferidas: os textos não dão números.
+
+[tests/relevo-rios.test.ts](../tests/relevo-rios.test.ts) confere a descida dos rios, as margens dos lagos e a posição das pontes.
+
 ## Verificação
 
 ![Beleriand e Terra-média antes e depois, calculadas com o modelo de terreno na mesma Grade de Arda](capturas/07-revisao-cartografica.jpg)

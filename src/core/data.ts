@@ -10,6 +10,7 @@ import jornadasJson from '../../data/jornadas.json';
 import type { DadosTerreno, Era, Evento, FaseLugar, Feicao, Fonte, Jornada, Lugar, Pt, Reino, StatusLugar, Territorio } from './types';
 import { LinhaDoTempo } from './time';
 import { resolverContorno, pontoNoPoligonoPts } from '../terrain/model';
+import { ligarAfluentes } from '../terrain/cursos';
 import { hashString } from '../terrain/noise';
 
 export const terreno = terrenoJson as unknown as DadosTerreno;
@@ -50,6 +51,8 @@ for (const l of lugares) {
 }
 const DETALHE = new Set(['rio', 'floresta', 'bioma', 'cordilheira', 'pico', 'planalto', 'lago', 'gelo', 'estrada', 'bacia', 'passo']);
 for (const f of terreno.feicoes) if (f.de == null && f.ate == null && DETALHE.has(f.tipo) && f.grupo !== 'aman') f.de = 'AL:#al-aman';
+
+ligarAfluentes(terreno.feicoes.filter((f) => f.tipo === 'rio'));
 
 export const lugarPorId = new Map(lugares.map((l) => [l.id, l]));
 export const reinoPorId = new Map(reinos.map((r) => [r.id, r]));

@@ -11,6 +11,24 @@
   "v": "b545011e",
   "folga": 0.012
  },
+ "alqualonde--ativo": {
+  "arquivo": "alqualonde--ativo.glb",
+  "extras": true,
+  "v": "4c75465b",
+  "folga": 0
+ },
+ "amon-sul--ativo": {
+  "arquivo": "amon-sul--ativo.glb",
+  "extras": true,
+  "v": "996d0bb6",
+  "folga": 0.01
+ },
+ "amon-sul--ruina": {
+  "arquivo": "amon-sul--ruina.glb",
+  "extras": true,
+  "v": "1faf0fb6",
+  "folga": 0.01
+ },
  "andunie": {
   "arquivo": "andunie.glb",
   "extras": true,
@@ -33,6 +51,12 @@
   "extras": true,
   "v": "924f627d",
   "folga": 0.01
+ },
+ "argonath--ativo": {
+  "arquivo": "argonath--ativo.glb",
+  "extras": true,
+  "v": "7758c8c9",
+  "folga": 0
  },
  "armenelos": {
   "arquivo": "armenelos.glb",
@@ -68,6 +92,12 @@
   "v": "d37a031c",
   "folga": 0.012
  },
+ "bri--ativo": {
+  "arquivo": "bri--ativo.glb",
+  "extras": true,
+  "v": "8b37a7f3",
+  "folga": 0.008
+ },
  "caras-galadhon--ativo": {
   "arquivo": "caras-galadhon--ativo.glb",
   "extras": true,
@@ -85,6 +115,24 @@
   "extras": true,
   "v": "41fe7128",
   "folga": 0.007
+ },
+ "dol-amroth--ativo": {
+  "arquivo": "dol-amroth--ativo.glb",
+  "extras": true,
+  "v": "e95bfce7",
+  "folga": 0
+ },
+ "dol-guldur--ativo": {
+  "arquivo": "dol-guldur--ativo.glb",
+  "extras": true,
+  "v": "7f522e66",
+  "folga": 0.012
+ },
+ "dol-guldur--ruina": {
+  "arquivo": "dol-guldur--ruina.glb",
+  "extras": true,
+  "v": "e89aa498",
+  "folga": 0.012
  },
  "edoras": {
   "arquivo": "edoras.glb",
@@ -138,6 +186,18 @@
   "v": "92acf6d1",
   "folga": 0.02
  },
+ "esgaroth--ativo": {
+  "arquivo": "esgaroth--ativo.glb",
+  "extras": true,
+  "v": "bdef305d",
+  "folga": 0
+ },
+ "esgaroth--queimada": {
+  "arquivo": "esgaroth--queimada.glb",
+  "extras": true,
+  "v": "47b9e91f",
+  "folga": 0
+ },
  "fornost--ativo": {
   "arquivo": "fornost--ativo.glb",
   "extras": true,
@@ -171,10 +231,46 @@
   "v": "2826be6c",
   "folga": 0
  },
+ "himring--abandonado": {
+  "arquivo": "himring--abandonado.glb",
+  "extras": true,
+  "v": "7248faf9",
+  "folga": 0.012
+ },
+ "himring--ativo": {
+  "arquivo": "himring--ativo.glb",
+  "extras": true,
+  "v": "71da47d8",
+  "folga": 0.012
+ },
  "hyarastorni--ativo": {
   "arquivo": "hyarastorni--ativo.glb",
   "extras": true,
   "v": "1f774df7"
+ },
+ "imladris--ativo": {
+  "arquivo": "imladris--ativo.glb",
+  "extras": true,
+  "v": "49aae552",
+  "folga": 0.006
+ },
+ "isengard--inundada": {
+  "arquivo": "isengard--inundada.glb",
+  "extras": true,
+  "v": "66042bcf",
+  "folga": 0.01
+ },
+ "isengard--jardim": {
+  "arquivo": "isengard--jardim.glb",
+  "extras": true,
+  "v": "790eb670",
+  "folga": 0.01
+ },
+ "isengard--saruman": {
+  "arquivo": "isengard--saruman.glb",
+  "extras": true,
+  "v": "d1378b54",
+  "folga": 0.01
  },
  "khazad-dum": {
   "arquivo": "khazad-dum.glb",
@@ -221,6 +317,30 @@
   "extras": true,
   "v": "c7860a75",
   "folga": 0
+ },
+ "morannon--abandonado": {
+  "arquivo": "morannon--abandonado.glb",
+  "extras": true,
+  "v": "6ce1ff67",
+  "folga": 0.01
+ },
+ "morannon--ativo": {
+  "arquivo": "morannon--ativo.glb",
+  "extras": true,
+  "v": "3fb8937d",
+  "folga": 0.01
+ },
+ "morannon--destruido": {
+  "arquivo": "morannon--destruido.glb",
+  "extras": true,
+  "v": "5bbb3c0e",
+  "folga": 0.01
+ },
+ "morannon--gondor": {
+  "arquivo": "morannon--gondor.glb",
+  "extras": true,
+  "v": "9f535bef",
+  "folga": 0.01
  },
  "nargothrond": {
   "arquivo": "nargothrond.glb",
@@ -315,6 +435,12 @@
   "v": "df9ef542",
   "folga": 0.01
  },
+ "pelargir--ativo": {
+  "arquivo": "pelargir--ativo.glb",
+  "extras": true,
+  "v": "a2532c1b",
+  "folga": 0
+ },
  "rammas-echor--ativo": {
   "arquivo": "rammas-echor--ativo.glb",
   "extras": true,
@@ -344,16 +470,64 @@
   "v": "b6cfca23",
   "folga": 0.01
  },
+ "tol-sirion--ativo": {
+  "arquivo": "tol-sirion--ativo.glb",
+  "extras": true,
+  "v": "30338822",
+  "folga": 0
+ },
+ "tol-sirion--ruina": {
+  "arquivo": "tol-sirion--ruina.glb",
+  "extras": true,
+  "v": "92580243",
+  "folga": 0
+ },
  "tol-uinen--ativo": {
   "arquivo": "tol-uinen--ativo.glb",
   "extras": true,
   "v": "d3749772",
   "folga": 0
  },
+ "valle--ativo": {
+  "arquivo": "valle--ativo.glb",
+  "extras": true,
+  "v": "13d6db88",
+  "folga": 0.012
+ },
+ "valle--ruina": {
+  "arquivo": "valle--ruina.glb",
+  "extras": true,
+  "v": "6fb60a93",
+  "folga": 0.012
+ },
  "valmar--ativo": {
   "arquivo": "valmar--ativo.glb",
   "extras": true,
   "v": "eabac481",
   "folga": 0.01
+ },
+ "vila-dos-hobbits--condado": {
+  "arquivo": "vila-dos-hobbits--condado.glb",
+  "extras": true,
+  "v": "a3c192c8",
+  "folga": 0.006
+ },
+ "vila-dos-hobbits--mallorn": {
+  "arquivo": "vila-dos-hobbits--mallorn.glb",
+  "extras": true,
+  "v": "9697b12c",
+  "folga": 0.006
+ },
+ "vinyamar--abandonado": {
+  "arquivo": "vinyamar--abandonado.glb",
+  "extras": true,
+  "v": "ac1a4140",
+  "folga": 0.012
+ },
+ "vinyamar--ativo": {
+  "arquivo": "vinyamar--ativo.glb",
+  "extras": true,
+  "v": "88378e9a",
+  "folga": 0.012
  }
 }

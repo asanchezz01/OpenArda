@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { App } from '../src/app';
 import { estadoTerreno, lugarPorId, reinoPorId, tempo, terreno } from '../src/core/data';
 import { COLINA_MENEGROTH, MARGEM_NARGOTHROND, VISTA_TUMLADEN, faseTumladen } from '../src/core/detalhes';
-import { NOVAS_VISITAS, PORTOES_ECHOR } from '../src/core/visitas';
+import { GRUPOS_3D, NOVAS_VISITAS, PORTOES_ECHOR } from '../src/core/visitas';
 import { maquete } from '../src/render/arquitetura';
 import { DetalhesReinos } from '../src/render/detalhes';
 import { arcada, moldura } from '../src/render/numenor-acabamentos';
@@ -61,8 +61,19 @@ describe('expansão dos reinos em 3D', () => {
     ['khazad-dum', 'TE:2989', 'balin'], ['khazad-dum', 'TE:2994', 'ruinas-de-balin'], ['khazad-dum', 'TE:3018', 'lago'],
     ['khazad-dum', 'TE:3019', 'lago-ponte-partida'],
     ['erebor', 'TE:1998', null], ['erebor', 'TE:2770', 'smaug'], ['erebor', 'TE:2941', 'restaurada'],
+    ['imladris', 'SE:1600', null], ['imladris', 'SE:1697', 'ativo'], ['vila-dos-hobbits', 'TE:3018', 'condado'], ['vila-dos-hobbits', 'TE:3020', 'mallorn'],
+    ['isengard', 'TE:2952', 'jardim'], ['isengard', 'TE:3018', 'saruman'], ['isengard', 'TE:3019', 'inundada'],
+    ['esgaroth', 'TE:2940', 'ativo'], ['esgaroth', 'TE:2941', 'queimada'], ['esgaroth', 'TE:2944', 'ativo'],
+    ['amon-sul', 'TE:1408', 'ativo'], ['amon-sul', 'TE:3018', 'ruina'], ['tol-sirion', 'PE:456', 'ativo'], ['tol-sirion', 'PE:457', 'ruina'],
+    ['morannon', 'TE:1000', 'gondor'], ['morannon', 'TE:2000', 'abandonado'], ['morannon', 'TE:3018', 'ativo'], ['morannon', 'TE:3019', 'destruido'],
   ])('%s em %s passa à fase %s', (id, ref, fase) => {
     expect(destino(id).fase(tempo.cursor(ref))).toBe(fase);
+  });
+
+  it('o menu põe cada sítio em 3D em exatamente uma região', () => {
+    const ids = GRUPOS_3D.flatMap((g) => g.ids);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(NOVAS_VISITAS.filter((v) => !ids.includes(v.id)).map((v) => v.id)).toEqual([]);
   });
 
   it('expõe os dois níveis de Khazad-dûm e distingue a queda da ponte da queda da colônia', () => {

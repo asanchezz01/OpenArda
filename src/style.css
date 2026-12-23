@@ -330,6 +330,16 @@ input { caret-color: var(--ouro-forte); }
   margin-top: 12px;
   border-block: 1px solid var(--linha);
 }
+.menu-cidades h3 {
+  margin: 10px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tinta-suave);
+}
+.menu-visitas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+}
 .menu-cidades summary {
   cursor: pointer;
   padding: 12px 0;

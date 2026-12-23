@@ -6,6 +6,7 @@ import type { Pt } from '../core/types';
 import { ativo, areaLugar, lugares, rios, estradasAtivas, statusLugar, terreno, territoriosAtivos, assinaturaPolitica } from '../core/data';
 import type { Tile } from '../terrain/tiles';
 import { hashString } from '../terrain/noise';
+import { curvaRio, larguraRio, pontosRio } from '../terrain/cursos';
 import { NIVEL_TRACADO } from './tracados';
 
 export interface Camadas {
@@ -23,7 +24,8 @@ export interface Camadas {
 
 export const CAMADAS_PADRAO: Camadas = { reinos: true, rios: true, estradas: true, certeza: false, vestigios: true, rotas: true, nomes: true, marcos: false, grade: false, detalhes: true };
 
-const PX = 256;
+// ladrilhos chegam a ~700 px na tela; em aparelhos de toque a textura menor poupa memória
+const PX = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 320 : 512;
 
 interface Rota {
   id: string;
@@ -87,6 +89,38 @@ function trechosDe(costas: Pt[][]): Trecho[] {
   return t;
 }
 
+/** Contornos sem precisão documental não têm quinas: os cantos do polígono são arredondados (Chaikin). */
+const suavesCache = new WeakMap<Pt[], Pt[]>();
+function suavizar(pts: Pt[]): Pt[] {
+  let q = suavesCache.get(pts);
+  if (q) return q;
+  q = pts;
+  for (let k = 0; k < 3; k++)
+    q = q.flatMap((a, i, l): Pt[] => {
+      const b = l[(i + 1) % l.length];
+      return [[a[0] * 0.78 + b[0] * 0.22, a[1] * 0.78 + b[1] * 0.22], [a[0] * 0.22 + b[0] * 0.78, a[1] * 0.22 + b[1] * 0.78]];
+    });
+  suavesCache.set(pts, q);
+  return q;
+}
+
+/** Cursos vistos de longe, em pedaços que engrossam da nascente à foz. */
+interface Curso { pts: Pt[]; bb: [number, number, number, number]; cresce: number }
+const cursosCache = new WeakMap<object, Curso[]>();
+function cursoDe(f: Parameters<typeof pontosRio>[0], sinuoso = true): Curso[] {
+  let c = cursosCache.get(f);
+  if (!c) {
+    const pts = curvaRio(pontosRio(f), 1.5, sinuoso);
+    c = [];
+    for (let i = 0; i < pts.length - 1; i += 24) {
+      const q = pts.slice(i, i + 25);
+      c.push({ pts: q, bb: bboxPts(q), cresce: Math.min(1, 0.4 + (1.1 * i) / pts.length) });
+    }
+    cursosCache.set(f, c);
+  }
+  return c;
+}
+
 let hachura: CanvasPattern | null = null;
 let hachuraCert: CanvasPattern | null = null;
 function padroes(ctx: CanvasRenderingContext2D) {
@@ -124,6 +158,8 @@ export class Sobreposicao {
   camadas: Camadas = { ...CAMADAS_PADRAO };
   selecionado: string | null = null;
   costas: Pt[][] = [];
+  /** Margens dos lagos: os rios pintados não atravessam a água. */
+  lagos: { pts: Float64Array; n: number; bb: [number, number, number, number] }[] = [];
   /** Assinatura do relevo de onde vêm as costas (entra na chave do cache). */
   sigCostas = '';
   private cache = new Map<string, Entrada>();
@@ -170,7 +206,7 @@ export class Sobreposicao {
       definir(tile, e.tex);
       ud.ov = chave;
     }
-    if (this.quadro % 30 === 0 && this.cache.size > 140) this.limpar();
+    if (this.quadro % 30 === 0 && this.cache.size > 120) this.limpar();
   }
 
   invalidar() {
@@ -180,7 +216,7 @@ export class Sobreposicao {
 
   private limpar() {
     const lista = [...this.cache.entries()].sort((a, b) => a[1].usado - b[1].usado);
-    for (const [k, e] of lista.slice(0, lista.length - 110)) {
+    for (const [k, e] of lista.slice(0, lista.length - 90)) {
       if (this.quadro - e.usado < 3) continue;
       e.tex?.dispose();
       if (e.canvas) this.canvasLivres.push(e.canvas);
@@ -218,9 +254,48 @@ export class Sobreposicao {
     ctx.clearRect(0, 0, PX, PX);
     const s = PX / tam;
     ctx.setTransform(s, 0, 0, -s, -x0 * s, (y0 + tam) * s);
-    const px = (v: number) => v / s;
+    const px = (v: number) => (v * tam) / 256;
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
+
+    /** Recorta o desenho seguinte: as fronteiras não atravessam a água dos lagos. */
+    const foraDosLagos = () => {
+      const perto = this.lagos.filter((l) => cruza(l.bb, x0, y0, tam, margem));
+      if (!perto.length) return;
+      const m = tam;
+      ctx.beginPath();
+      ctx.rect(x0 - m, y0 - m, tam + 2 * m, tam + 2 * m);
+      for (const l of perto) {
+        for (let k = 0; k < l.n; k++) (k ? ctx.lineTo(l.pts[k * 2], l.pts[k * 2 + 1]) : ctx.moveTo(l.pts[0], l.pts[1]));
+        ctx.closePath();
+      }
+      ctx.clip('evenodd');
+    };
+
+    // rios: antes de tudo, para o recorte dos lagos não apagar as outras camadas
+    if (rs.length) {
+      const trechos = rs.flatMap((r) => {
+        const ordem = r.ordem ?? 2, w = ordem === 1 ? 1.1 + nivel * 0.42 : ordem === 2 ? 0.75 + nivel * 0.3 : 0.5 + nivel * 0.22;
+        return cursoDe(r).filter((c) => cruza(c.bb, x0, y0, tam, margem)).map((c) => ({ c, w: Math.max(px(w) * c.cresce, larguraRio(r) * c.cresce) }));
+      });
+      for (const [cor, k] of [['rgba(28,58,78,0.55)', 1.7], ['rgb(70,134,176)', 1], ['rgba(140,190,214,0.55)', 0.4]] as const) {
+        ctx.strokeStyle = cor;
+        for (const { c, w } of trechos) {
+          ctx.lineWidth = w * k;
+          poligono(ctx, c.pts, false);
+          ctx.stroke();
+        }
+      }
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-out';
+      for (const l of this.lagos) {
+        if (!cruza(l.bb, x0, y0, tam, margem)) continue;
+        ctx.beginPath();
+        for (let k = 0; k < l.n; k++) ctx.lineTo(l.pts[k * 2], l.pts[k * 2 + 1]);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
 
     // certeza: hachura sobre a reconstrução artística
     for (const z of zonas) {
@@ -257,14 +332,15 @@ export class Sobreposicao {
       const cor = a.reino.cor;
       const sel = this.selecionado === a.reino.id;
       const { tipo, borda } = a.terr;
+      const contorno = borda === 'documentada' || a.terr.feicao ? a.pts : suavizar(a.pts);
       ctx.save();
       if (tipo === 'dominio') {
-        poligono(ctx, a.pts);
+        poligono(ctx, contorno);
         ctx.fillStyle = cor;
         ctx.globalAlpha = sel ? 0.24 : borda === 'difusa' ? 0.06 : 0.09;
         ctx.fill();
       } else if (tipo === 'ocupacao') {
-        poligono(ctx, a.pts);
+        poligono(ctx, contorno);
         ctx.clip();
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.fillStyle = cor;
@@ -278,7 +354,7 @@ export class Sobreposicao {
         ctx.save();
         ctx.setTransform(s, 0, 0, -s, -x0 * s, (y0 + tam) * s);
       } else {
-        poligono(ctx, a.pts);
+        poligono(ctx, contorno);
         ctx.fillStyle = cor;
         ctx.globalAlpha = sel ? 0.12 : 0.04;
         ctx.fill();
@@ -289,11 +365,12 @@ export class Sobreposicao {
       ctx.strokeStyle = cor;
       const largura = sel ? 3.2 : 2;
       if (borda === 'difusa') {
-        // borda difusa: faixas largas e transparentes
+        // borda difusa: a cor se desfaz para dentro do território, com largura em km (e não em pixels do ladrilho)
+        poligono(ctx, contorno);
+        ctx.clip();
         for (let k = 5; k >= 1; k--) {
           ctx.globalAlpha = (sel ? 0.1 : 0.05) * (1 + (5 - k) * 0.25);
-          ctx.lineWidth = px(largura * k * 2.4);
-          poligono(ctx, a.pts);
+          ctx.lineWidth = Math.min(px(largura * k * 2.4), k * 7);
           ctx.stroke();
         }
       } else {
@@ -302,23 +379,11 @@ export class Sobreposicao {
         if (borda === 'aproximada') ctx.setLineDash([px(7), px(5)]);
         if (tipo === 'influencia') ctx.setLineDash([px(1.5), px(5)]);
         ctx.shadowColor = 'rgba(0,0,0,0.45)';
-        poligono(ctx, a.pts);
+        foraDosLagos();
+        poligono(ctx, contorno);
         ctx.stroke();
       }
       ctx.restore();
-    }
-
-    // rios
-    for (const r of rs) {
-      const ordem = r.ordem ?? 2;
-      const w = ordem === 1 ? 1.1 + nivel * 0.45 : ordem === 2 ? 0.8 + nivel * 0.3 : 0.6 + nivel * 0.22;
-      ctx.strokeStyle = 'rgba(70,128,176,0.95)';
-      ctx.lineWidth = px(w);
-      poligono(ctx, r.pts!, false);
-      ctx.stroke();
-      ctx.strokeStyle = 'rgba(150,200,230,0.5)';
-      ctx.lineWidth = px(w * 0.35);
-      ctx.stroke();
     }
 
     // estradas
@@ -327,8 +392,11 @@ export class Sobreposicao {
       ctx.strokeStyle = 'rgba(120,84,48,0.9)';
       ctx.lineWidth = px(e.ordem === 1 ? 1.8 : 1.3);
       ctx.setLineDash([px(6), px(4)]);
-      poligono(ctx, e.pts!, false);
-      ctx.stroke();
+      for (const c of cursoDe(e, false)) {
+        if (!cruza(c.bb, x0, y0, tam, margem)) continue;
+        poligono(ctx, c.pts, false);
+        ctx.stroke();
+      }
       ctx.restore();
     }
 

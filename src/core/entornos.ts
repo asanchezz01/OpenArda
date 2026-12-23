@@ -349,6 +349,108 @@ export const ENTORNOS: Record<string, Entorno> = {
     raio: 4, passo: 0.04, matas: [{ onde: capoes(0.62, 0.4), plantas: { arbusto: 1 }, dens: 0.02, alt: [0.004, 0.008], tom: 0x4a4038 }], solo: [{ canal: 'queimado', onde: tudo }],
     texto: 'O platô de Gorgoroth é árido, cheio de cinza, fendas e covas.', ressalva: 'O desenho das fendas é interpretação.',
   },
+  // ------------------------------------------------ sítios do relevo novo
+  imladris: {
+    raio: 3.2, passo: 0.02, flor: 0xf3e9ff,
+    matas: [
+      { ...RIPARIA, plantas: { salgueiro: 2, betula: 3, arbusto: 3, junco: 1 }, dens: 0.4 },
+      { onde: e(anel(0.24, 9, 0.03), acima(0.02, 0.05)), plantas: { pinheiro: 8, abeto: 2, betula: 1 }, dens: 0.72, alt: [0.022, 0.036] },
+      { onde: e(anel(0.24, 1.6, 0.03), abaixo(0.02, 0.05)), plantas: { faia: 6, carvalho: 5, betula: 1 }, dens: 0.6, alt: [0.02, 0.034] },
+    ],
+    solo: [{ canal: 'relva', onde: tudo }, { canal: 'flores', onde: e(disco(0, 0, 0.9, 0.3), capoes(0.45, 0.2)) }],
+    texto: 'Quem desce para Valfenda passa dos pinheiros, no alto das encostas, para as faias e os carvalhos no fundo do vale. O ar é morno e a água corre sobre pedras.',
+    ressalva: 'As flores e a densidade da mata são interpretações.',
+  },
+  'vila-dos-hobbits': {
+    raio: 3.4, passo: 0.024, flor: 0xffe08a,
+    matas: [
+      { ...RIPARIA, dens: 0.42 }, ...lavoura(e(anel(0.62, 3.4), plano(0.06, 0.14)), { carvalho: 3, faia: 2, arbusto: 6 }),
+      { onde: e(anel(0.6, 3.4), capoes(0.7, 0.8)), plantas: { carvalho: 3, faia: 3, betula: 1 }, dens: 0.6, alt: [0.022, 0.036] }, { onde: anel(0.1, 0.62), plantas: { pomar: 2, arbusto: 2, carvalho: 1 }, dens: 0.05 },
+    ],
+    solo: [{ canal: 'relva', onde: tudo }, { canal: 'cultivo', onde: e(lavrado(anel(0.62, 3.4)), nao(capoes(0.68, 0.8))) }, { canal: 'flores', onde: e(disco(0.05, 0.25, 0.5, 0.2), capoes(0.42, 0.12)) }],
+    texto: 'O Condado é uma terra bem cuidada, de campos, sebes, pomares e pequenos bosques. Em volta da Colina há jardins, hortas e prados floridos até o Água.',
+    ressalva: 'O desenho dos campos e a posição dos pomares e bosques são interpretações.',
+  },
+  bri: {
+    raio: 3.2, passo: 0.024,
+    matas: [
+      ...lavoura(e(anel(0.68, 2.2), oeste)), { onde: e(anel(0.9, 3.2), leste, capoes(0.45, 1)), plantas: { carvalho: 4, faia: 2, betula: 2, arbusto: 2 }, dens: 0.6, alt: [0.022, 0.036] }, ...campoAberto({ carvalho: 2, arbusto: 3 }, 0.45),
+    ],
+    solo: [{ canal: 'relva', onde: tudo }, { canal: 'cultivo', onde: e(lavrado(anel(0.68, 2.2)), oeste) }],
+    texto: 'Bri fica numa pequena região de campos e matas tratadas, com terras ermas em volta e a Floresta de Chet a leste.', ressalva: 'A divisão entre lavouras e mata é interpretação.',
+  },
+  isengard: {
+    raio: 3.8, passo: 0.028,
+    matas: [
+      { ...RIPARIA, dens: 0.3 }, { onde: e(anel(0.8, 3.8), encosta(0.08, 0.2)), plantas: { pinheiro: 5, abeto: 3 }, dens: 0.6, alt: [0.026, 0.04] },
+      { onde: e(anel(0.75, 3), capoes(0.5, 0.6)), plantas: { carvalho: 3, faia: 2, pomar: 1 }, dens: 0.55, fases: /jardim/ }, { onde: e(anel(0.75, 3), capoes(0.6, 0.6)), plantas: { morta: 3, arbusto: 2 }, dens: 0.2, tom: 0x6b6250, fases: /saruman/ },
+      { onde: anel(0.7, 2, 0.1), plantas: { carvalho: 3, faia: 3, betula: 1 }, dens: 0.5, fases: /inundada/ },
+    ],
+    solo: [{ canal: 'relva', onde: tudo, fases: /jardim/ }, { canal: 'queimado', onde: anel(0, 1.9, 0.5), fases: /saruman/ }, { canal: 'cultivo', onde: lavrado(anel(1.6, 3.2)), fases: /jardim/ }],
+    texto: 'Nan Curunír foi um vale fértil e verde. Com Saruman, restam espinheiros, tocos e fumaça perto dos muros. Depois, Barbárvore e os Ents trazem de volta as árvores.', ressalva: 'A extensão dos campos e da devastação é interpretação.',
+  },
+  esgaroth: {
+    raio: 3, passo: 0.024, matas: [juncal(0.5), { onde: e(anel(0.7, 3), capoes(0.5, 0.6), nao(praia(0.05))), plantas: { pinheiro: 2, betula: 3, carvalho: 2, salgueiro: 1 }, dens: 0.55 }], solo: [{ canal: 'relva', onde: tudo }],
+    texto: 'O Lago Longo é largo e frio, com margens baixas perto da foz do Rio da Floresta.', ressalva: 'A mata das margens é interpretação.',
+  },
+  valle: {
+    raio: 3, passo: 0.024, flor: 0xffffff,
+    matas: [
+      { ...RIPARIA, fases: /ativo/ }, { onde: e(anel(0.55, 3), encosta(0.08, 0.2)), plantas: { pinheiro: 4, betula: 2 }, dens: 0.4, fases: /ativo/ }, ...lavoura(e(anel(0.55, 2), sul, plano(0.06, 0.14))).map((m) => ({ ...m, fases: /ativo/ })),
+      { onde: capoes(0.6, 0.5), plantas: { morta: 3, arbusto: 2 }, dens: 0.16, fases: /ruina/ },
+    ],
+    solo: [{ canal: 'relva', onde: tudo, fases: /ativo/ }, { canal: 'cultivo', onde: e(lavrado(anel(0.55, 2)), sul), fases: /ativo/ }, { canal: 'queimado', onde: anel(0, 2.2, 0.6), fases: /ruina/ }],
+    texto: 'O vale era verde e rico antes de Smaug. Bilbo encontra a Desolação do Dragão, com tocos negros e pouca relva. Com Bard, as encostas voltam a florescer.', ressalva: 'A posição das lavouras é interpretação.',
+  },
+  'amon-sul': {
+    raio: 3, passo: 0.024, matas: [{ onde: e(anel(0.6, 3), abaixo(-0.2, -0.1), capoes(0.6, 0.6)), plantas: { arbusto: 6, betula: 1, carvalho: 1 }, dens: 0.4 }, { onde: anel(0.2, 3), plantas: { arbusto: 1 }, dens: 0.02 }], solo: [{ canal: 'relva', onde: tudo }],
+    texto: 'O Topo do Vento é a mais alta das colinas, um pouco afastada, com cume achatado, capim curto e encostas quase nuas.', ressalva: 'Os arbustos do vale ao pé da colina são interpretação.',
+  },
+  'dol-guldur': {
+    raio: 4, passo: 0.026, matas: [{ onde: anel(1.3, 4, 0.2), plantas: { abeto: 6, pinheiro: 3, morta: 1 }, dens: 0.8, alt: [0.028, 0.044], tom: 0xa3ad9a }, { onde: e(anel(0.6, 1.5, 0.1), capoes(0.5, 0.3)), plantas: { morta: 1 }, dens: 0.18 }], solo: [{ canal: 'queimado', onde: disco(0, 0, 1.3, 0.4) }],
+    texto: 'Amon Lanc quer dizer "colina nua": nada crescia no alto. Em volta, a floresta de abetos escuros parecia doente e podre, vista de Cerin Amroth.', ressalva: 'O anel de árvores mortas é interpretação.',
+  },
+  argonath: {
+    raio: 3, passo: 0.024, matas: [{ onde: e(anel(0.45, 3, 0.05), acima(0.01, 0.05)), plantas: { pinheiro: 3, betula: 2, arbusto: 3 }, dens: 0.42 }, { onde: margem(0.1), plantas: { arbusto: 1 }, dens: 0.1 }],
+    texto: 'O Anduin se aperta entre penhascos escuros e altos; no alto há bétulas e abetos ralos.', ressalva: 'A mata sobre os penhascos é interpretação.',
+  },
+  'dol-amroth': {
+    raio: 3.4, passo: 0.024, flor: 0xffffff,
+    matas: [{ onde: e(anel(0.6, 3.4), capoes(0.55, 0.6), nao(praia(0.1))), plantas: { oliveira: 3, cipreste: 2, cedro: 1, pinheiro: 2 }, dens: 0.5 }, { onde: tudo, plantas: { oliveira: 1, arbusto: 2 }, dens: 0.02 }],
+    solo: [{ canal: 'relva', onde: tudo }, { canal: 'cultivo', onde: lavrado(e(anel(0.9, 3), norte)) }],
+    texto: 'Belfalas é uma terra costeira de clima ameno, voltada para a baía.', ressalva: 'Oliveiras, ciprestes e campos são interpretações, apoiadas na vegetação descrita em Ithilien.',
+  },
+  alqualonde: {
+    raio: 3.8, passo: 0.026, flor: 0xffffff,
+    matas: [{ onde: e(anel(0.6, 3.8), capoes(0.52, 0.6), nao(praia(0.1))), plantas: { nevada: 3, faia: 2, betula: 2, perene: 1 }, dens: 0.55 }, { onde: tudo, plantas: { nevada: 1, betula: 1 }, dens: 0.012 }],
+    solo: [{ canal: 'relva', onde: tudo }, { canal: 'flores', onde: capoes(0.5, 0.5) }],
+    texto: 'As praias de Eldamar são cobertas das joias que os Noldor deram aos Teleri; ao fundo, os prados sobem para as Pelóri.', ressalva: 'Os bosques são interpretação.',
+  },
+  vinyamar: {
+    raio: 3.6, passo: 0.024,
+    matas: [{ onde: e(oeste, anel(0.55, 3.6), encosta(0.05, 0.14)), plantas: { pinheiro: 4, betula: 1 }, dens: 0.55 }, ...campoAberto({ betula: 1, carvalho: 1, arbusto: 3 }, 0.4, 0.7)], solo: [{ canal: 'relva', onde: tudo }],
+    texto: 'Nevrast é uma terra de relva, charcos e muitas aves, abrigada pelas montanhas e aberta para o mar.', ressalva: 'Os pinheiros da encosta são interpretação.',
+  },
+  morannon: {
+    raio: 4.4, passo: 0.05, matas: [{ onde: capoes(0.66, 0.5), plantas: { morta: 2, arbusto: 1 }, dens: 0.03, tom: 0x4a4038 }], solo: [{ canal: 'queimado', onde: tudo }],
+    texto: 'Diante do portão há montes de escória, terra rachada e poças venenosas; nada cresce ali, nem na primavera.', ressalva: 'O desenho dos montes de escória é interpretação. A terra aparece morta também no tempo de Gondor.',
+  },
+  himring: {
+    raio: 3.6, passo: 0.028, matas: [{ onde: e(anel(1.4, 3.6), abaixo(-0.2, -0.06), capoes(0.6, 0.7)), plantas: { pinheiro: 3, arbusto: 3 }, dens: 0.35 }], solo: [{ canal: 'relva', onde: tudo, fases: /ativo/ }, { canal: 'queimado', onde: capoes(0.4, 0.8), fases: /abandonado/ }],
+    texto: 'Himring, a Sempre-fria, é larga, sem árvores e de topo achatado, rodeada de colinas menores.', ressalva: 'A mata nas encostas mais baixas é interpretação.',
+  },
+  'tol-sirion': {
+    raio: 3, passo: 0.024,
+    matas: [{ ...RIPARIA, fases: /ativo/ }, ...campoAberto({ faia: 2, betula: 2, carvalho: 1 }, 0.5, 0.6).map((m) => ({ ...m, fases: /ativo/ })), { onde: capoes(0.5, 0.4), plantas: { morta: 5, arbusto: 1 }, dens: 0.2, fases: /ruina/ }],
+    solo: [{ canal: 'relva', onde: tudo, fases: /ativo/ }, { canal: 'queimado', onde: capoes(0.35, 0.6), fases: /ruina/ }],
+    texto: 'A ilha era verde e bela no meio do Sirion. Com Sauron, virou a Ilha dos Lobisomens, um lugar de medo.', ressalva: 'As árvores do vale e as mortas são interpretações.',
+  },
+  pelargir: {
+    raio: 3.6, passo: 0.026,
+    matas: [{ ...RIPARIA, dens: 0.3 }, ...lavoura(e(anel(0.85, 3.6), plano(0.06, 0.14)), { oliveira: 3, cipreste: 1, arbusto: 4 }), ...campoAberto({ oliveira: 2, carvalho: 1 }, 0.4)],
+    solo: [{ canal: 'relva', onde: tudo }, { canal: 'cultivo', onde: lavrado(anel(0.85, 3.6)) }],
+    texto: 'Lebennin, a terra de campos verdes e muitos rios, desce até o Anduin.', ressalva: 'Os olivais e os talhões são interpretações.',
+  },
 };
 
 // ---------------------------------------------------------------- riachos locais (coordenadas do mapa)

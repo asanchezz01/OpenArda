@@ -551,6 +551,8 @@ export class SistemaTerreno {
     for (const t of remover) {
       if (t.mesh) {
         this.grupo.remove(t.mesh);
+        // a grade e a saia são de todos os ladrilhos: soltas antes, o descarte não as apaga da placa
+        t.mesh.geometry.deleteAttribute('position').deleteAttribute('aSkirt').setIndex(null);
         t.mesh.geometry.dispose();
         t.material?.dispose();
       }

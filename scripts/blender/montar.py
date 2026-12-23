@@ -46,12 +46,12 @@ def objetos(a):
     bpy.context.view_layer.update(); return out
 
 
-def assar(objs, dist, amostras=24, chao=None):
+def assar(objs, dist, amostras=24, chao=None, fora=()):
     """Oclusão de ambiente por vértice (Cycles), multiplicada na cor."""
     s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.samples = amostras; s.cycles.device = 'CPU'; s.render.bake.target = 'VERTEX_COLORS'
     if not s.world: s.world = bpy.data.worlds.new('w')
     s.world.light_settings.distance = dist
-    al = [o for o in objs if o['mat'] not in ('agua', 'vao', 'veu', 'luz', 'luzfria', 'luzmorgul')]
+    al = [o for o in objs if o['mat'] not in ('agua', 'vao', 'veu', 'luz', 'luzfria', 'luzmorgul', *fora)]
     for o in bpy.data.objects: o.select_set(False)
     for o in al: o.data.color_attributes.new('ao', 'FLOAT_COLOR', 'POINT'); o.data.color_attributes.active_color = o.data.color_attributes['ao']; o.select_set(True)
     if al: bpy.context.view_layer.objects.active = al[0]; bpy.ops.object.bake(type='AO')
@@ -173,7 +173,7 @@ def principal():
         if not o.sem_ao:
             for grupo in sit.grupos_de_oclusao(objs):
                 for q in objs: q.hide_render = q not in grupo[1]
-                assar(grupo[0], sit.ao, sit.amostras)
+                assar(grupo[0], sit.ao, sit.amostras, fora=sit.sem_ao)
             for q in objs: q.hide_render = False
         t2 = time.time()
         if not o.sem_glb: exportar(os.path.join(os.path.abspath(o.saida), ch + '.glb'))

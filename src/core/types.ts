@@ -47,11 +47,15 @@ export interface Feicao {
   contorno?: (string | Pt)[];
   circulo?: [number, number, number];
   pts?: Pt[];
+  /** Calculado ao carregar: pts com a foz encostada na curva do rio principal. */
+  curso?: Pt[];
   em?: Pt;
   h?: number;
   w?: number;
   r?: number;
   piso?: number;
+  /** Quanto as colinas quebram um planalto: 0 liso, 1 todo recortado. */
+  rugas?: number;
   borda?: number;
   nivel?: number | Certeza;
   cert?: Certeza;

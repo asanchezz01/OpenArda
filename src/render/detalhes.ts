@@ -14,6 +14,7 @@ import { criarArmenelos, criarRomenna } from './numenor';
 import { criarAndunie, criarEldalonde, criarEmerie, criarHyarastorni, criarNindamos, criarNoirinan } from './numenor-assentamentos';
 import { criarMenegroth } from './menegroth';
 import { criarKhazadDum } from './khazad-dum';
+import { POVOADOS } from './povoados';
 import type { Entornos } from './entorno';
 import { entradaDe, type BibliotecaModelos } from './modelos';
 import { criarNargothrond } from './nargothrond';
@@ -67,6 +68,7 @@ const ARQUITETURA: Record<string, Sitio['criar']> = {
   'caras-galadhon': criarCarasGaladhon,
   'saloes-thranduil': (f) => criarSaloes('Salões de Thranduil', f),
   'cinturao-melian': (_f, terreno, em, h) => criarCinturao(terreno, em, h),
+  ...POVOADOS,
 };
 
 export const SITIOS: Sitio[] = [
@@ -91,8 +93,8 @@ export class DetalhesReinos {
   readonly cortes = { menegroth: true, nargothrond: false };
   private modelos = new Map<string, THREE.Group>();
   private alturas = new WeakMap<ModeloTerreno, Map<Sitio, number>>();
-  private sol = new THREE.DirectionalLight(0xffffff, 2.2);
-  private ambiente = new THREE.HemisphereLight(0xffffff, 0xffffff, 1.6);
+  private sol = new THREE.DirectionalLight(0xffffff, 2.9);
+  private ambiente = new THREE.HemisphereLight(0xffffff, 0xffffff, 2.9);
   private centro = new THREE.Vector3();
 
   /** Sem biblioteca (nos testes), a camada usa só a versão procedural. */

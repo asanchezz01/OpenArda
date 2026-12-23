@@ -220,6 +220,10 @@ A ficha alterna a garganta e os salões em corte. O interior usa uma planta art�
 | 12 | Valinor | Tirion em terraços com a lâmpada de Ingwë em Túna e as torres de sinos de Valmar, sob a iluminação da era. |
 | 13 | Reinos anões | Khazad-dûm em corte, com as Portas de Durin, o Vigésimo Primeiro Salão, Mazarbul, a ponte e os Grandes Portões. Erebor, com a Porta Principal, as fases de ocupação e o tesouro de Smaug. |
 | 14 | Reinos élficos da Terceira Era | Caras Galadhon com plataformas nos mallorns e salões de Thranduil, com ponte, adegas e saída dos barris. |
+| 15 | Eriador | Imladris (Valfenda) sobre o Bruinen, Vila dos Hobbits com Bolsão e o moinho sobre o Água, Bri e Amon Sûl, íntegra e em ruína. |
+| 16 | Rhovanion | Esgaroth sobre o Lago Longo, íntegra e queimada, Valle e Dol Guldur, com sua ruína. |
+| 17 | Gondor, Rohan e Mordor | Isengard com Orthanc nas fases de Saruman, da inundação e do jardim, Argonath, Dol Amroth, Pelargir e o Morannon. |
+| 18 | Beleriand e Aman | Vinyamar, Himring, Tol Sirion e Alqualondë. |
 
 As fichas indicam as fontes literárias e os pontos de interpretação. Khazad-dûm, Erebor e Lothlórien receberam contornos de borda difusa em torno de seus núcleos. Khazad-dûm usa a projeção em planta do complexo subterrâneo até o êxodo de 1981 T.E. Erebor alterna três períodos de domínio, com interrupções de 2210 a 2590 e de 2770 a 2941 T.E. Lothlórien usa o bosque dos Galadhrim a oeste do Anduin e perde o contorno na transição para a Quarta Era adotada pelo atlas. O botão **Comparar fronteiras** enquadra os contornos pequenos e apresenta o antes e o depois. As fichas registram as aproximações de cada área e data.
 
@@ -242,6 +246,7 @@ O desenho de Tolkien orienta a parede rochosa da entrada oeste. Ted Nasmith ofer
 | Grupo | Sítios | Scripts |
 | --- | --- | --- |
 | Remodelados desde o início | Barad-dûr, Minas Ithil/Morgul, Carn Dûm, Angband, Annúminas, Fornost, Ost-in-Edhil, Osgiliath, Tirion, Valmar, Mithlond, Tol Uinen, Grande Armada, Erebor, Salões de Thranduil, corte de Nargothrond, Abismo de Helm, Caras Galadhon, Orfalch Echor, Rammas Echor, Meneltarma, Minas Tirith, Edoras | `fortalezas.py`, `cidades.py`, `ermos.py`, `reinos.py` |
+| Acrescentados em 23 de dezembro de 2026 | Imladris, Vila dos Hobbits, Isengard, Bri, Esgaroth, Valle, Amon Sûl, Dol Guldur, Argonath, Dol Amroth, Alqualondë, Pelargir, Vinyamar, Morannon, Himring, Tol Sirion | `povoados.py` |
 | Refeitos peça a peça sobre a planta existente | Gondolin, Armenelos, Rómenna, Menegroth, Nargothrond, Khazad-dûm, Andúnië, Avallónë, Eldalondë, Nindamos, Emerië, Hyarastorni, Noirinan | `enriquecer.py` |
 
 No topo do Meneltarma só a estrada foi refeita. O santuário ficava a céu aberto e nunca teve construção.
@@ -274,7 +279,7 @@ Cada sítio tem uma receita em `src/core/entornos.ts`: que plantas crescem, onde
 | Plantas | `src/render/entorno.ts` | Sorteia até 60 mil plantas por sítio e as desenha com o atlas `arvores.webp`: 19 tipos, vistos de 8 direções e 4 elevações. Em telas pequenas usa 40% da densidade. |
 | Chão | `src/render/entorno.ts`, `src/terrain/material.ts` | Relva, lavouras, flores e terra queimada. O terreno recebe a mancha de um sítio por vez, o que ocupa mais da vista. |
 | Rios e estradas | `src/terrain/cursos.ts`, `src/render/tracados.ts` | De perto, a linha dos dados vira uma curva com largura, margens e meandros. Os meandros somem junto às maquetes. |
-| Relevo e margens | `src/terrain/model.ts`, `src/terrain/assentamentos.ts` | Relevo fino e praias perto dos sítios. O chão sob as maquetes não muda. |
+| Relevo e margens | `src/terrain/model.ts`, `src/terrain/assentamentos.ts` | Relevo fino e praias perto dos sítios. O chão sob as maquetes anteriores a 23 de dezembro de 2026 (`PRIMEIRAS`) conserva o relevo com que elas foram montadas. |
 
 O arquivo `.json` ao lado de cada modelo guarda as plantas que pertencem à maquete e o contorno do chão ocupado, para nenhuma árvore nascer dentro de uma casa.
 

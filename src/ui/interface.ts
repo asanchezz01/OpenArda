@@ -13,7 +13,7 @@ import { esc, guardar, h, ler, listaFontes, miniatura } from './util';
 import { lerLink, montarLink } from './url';
 import { regimeDe } from '../render/lighting';
 import { faseArmenelos, faseEdoras, faseGondolin, faseMenegroth, faseMinasTirith, faseNargothrond, VISTA_NARGOTHROND, faseRomenna, faseTumladen, VISTA_ARMENELOS, VISTA_MENEGROTH, VISTA_EDORAS, VISTA_GONDOLIN, VISTA_MINAS_TIRITH, VISTA_ROMENNA, VISTA_TUMLADEN } from '../core/detalhes';
-import { NOVAS_VISITAS, PONTOS_GONDOLIN, PORTOES_ECHOR } from '../core/visitas';
+import { GRUPOS_3D, NOVAS_VISITAS, PONTOS_GONDOLIN, PORTOES_ECHOR } from '../core/visitas';
 
 const VISITAS_3D: Record<string, { nome: string; fase: (t: number) => string | null; vista: Vista; padrao: string; aviso: string }> = {
   'gondolin-3d': { nome: 'Gondolin', fase: faseGondolin, vista: VISTA_GONDOLIN, padrao: 'PE:400', aviso: 'Gondolin em 3D · Reconstrução artística. A linha do tempo alterna construção, cidade íntegra e ruínas.' },
@@ -35,6 +35,8 @@ const CATALOGO_3D = [
 ];
 const dadosVisita = ({ id, acao, corte }: typeof CATALOGO_3D[number]) =>
   `data-acao="${acao}" data-id="${id}"${corte ? ` data-corte="${corte}"` : ''}`;
+
+const GRUPOS_CATALOGO = GRUPOS_3D.map(({ nome, ids }) => ({ nome, visitas: ids.map((id) => CATALOGO_3D.find((v) => v.id === id)!).filter(Boolean) }));
 
 export class Interface {
   private app: App;
@@ -109,9 +111,11 @@ export class Interface {
         <button type="button" data-acao="fotografias">Fotografias dos lugares</button>
         <button type="button" data-acao="fontes">Fontes e método</button>
       </nav>
-      <details class="menu-cidades"><summary>Visitas em 3D</summary><div class="menu-atalhos">
-        ${CATALOGO_3D.map((v) => `<button type="button" ${dadosVisita(v)}>Visitar ${esc(v.nome)} em 3D</button>`).join('')}
-      </div></details>
+      <details class="menu-cidades"><summary>Visitas em 3D</summary>
+        ${GRUPOS_CATALOGO.map((g) => `<h3>${esc(g.nome)}</h3><div class="menu-atalhos menu-visitas">
+          ${g.visitas.map((v) => `<button type="button" ${dadosVisita(v)} aria-label="Visitar ${esc(v.nome)} em 3D">${esc(v.nome)}</button>`).join('')}
+        </div>`).join('')}
+      </details>
       <h2>Camadas</h2>
       ${chk('nomes', 'Nomes')}
       ${chk('reinos', 'Reinos e fronteiras', 'domínio, ocupação, influência')}
@@ -865,13 +869,12 @@ export class Interface {
   }
 
   private htmlCatalogo3d(): string {
-    const destaques = CATALOGO_3D.filter((v) => v.id === 'avallone');
-    const demais = CATALOGO_3D.filter((v) => v.id !== 'avallone').sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
-    return `<header class="ficha-cab"><h2>Criações em 3D</h2></header>
-    <ul class="lista-3d">${[...destaques, ...demais].map((v) => `<li><a href="#3d=${v.id}" ${dadosVisita(v)}>
+    const item = (v: typeof CATALOGO_3D[number]) => `<li><a href="#3d=${v.id}" ${dadosVisita(v)}>
       ${v.id === 'avallone' ? `<img src="${esc(miniatura('fotografias/avallone-aa.webp'))}" alt="" width="384" height="256">` : ''}
       <span><strong>${esc(v.nome)}</strong><small>Ver no mapa <span aria-hidden="true">↗</span></small></span>
-    </a></li>`).join('')}</ul>`;
+    </a></li>`;
+    return `<header class="ficha-cab"><h2>Criações em 3D</h2></header>
+    ${GRUPOS_CATALOGO.map((g) => `<section class="bloco"><h3>${esc(g.nome)}</h3><ul class="lista-3d">${g.visitas.map(item).join('')}</ul></section>`).join('')}`;
   }
 
   // ---------- árvore em tela cheia ----------

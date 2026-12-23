@@ -703,12 +703,14 @@ export class App {
     this.A.sistema.atualizar(cam, this.camera.zAlvo, this.A.globo);
     if (this.comparando) this.B.sistema.atualizar(cam, this.camera.zAlvo, this.B.globo);
     this.sobreposicao.costas = this.modeloDe(this.A)?.costas ?? [];
+    this.sobreposicao.lagos = this.modeloDe(this.A)?.lagos ?? [];
     this.sobreposicao.sigCostas = this.A.assinaturaModelo;
     this.sobreposicao.atualizar(this.A.sistema.visiveis, this.A.t, (tile, tex) => this.A.sistema.definirOverlay(tile, tex));
     this.tracados.atualizar(this.A.sistema.visiveis, this.A.t, this.camadas);
     if (this.comparando) {
       this.tracadosB.atualizar(this.B.sistema.visiveis, this.B.t, this.camadas);
       this.sobreposicaoB.costas = this.modeloDe(this.B)?.costas ?? [];
+      this.sobreposicaoB.lagos = this.modeloDe(this.B)?.lagos ?? [];
       this.sobreposicaoB.sigCostas = this.B.assinaturaModelo;
       this.sobreposicaoB.atualizar(this.B.sistema.visiveis, this.B.t, (tile, tex) => this.B.sistema.definirOverlay(tile, tex), 4);
     }

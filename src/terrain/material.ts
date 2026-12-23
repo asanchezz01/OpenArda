@@ -106,7 +106,16 @@ varying float vW;
 varying vec2 vG;
 varying vec4 vB;
 varying vec4 vE;
+varying vec3 vMata;
 varying float vDist;
+// cor de cada espécie: calculada por vértice, para matas vizinhas se misturarem sem franjas de uma terceira cor
+vec3 especieCor(float e) {
+  if (e < 0.5) return vec3(0.17, 0.29, 0.11);
+  if (e < 1.5) return vec3(0.10, 0.22, 0.14);
+  if (e < 2.5) return vec3(0.58, 0.50, 0.17);
+  if (e < 3.5) return vec3(0.26, 0.50, 0.22);
+  return vec3(0.17, 0.225, 0.13);
+}
 // mundo redondo: mesma conta de Globo.paraMundo
 vec3 globo(vec2 xy, float h) {
   if (uGlobo.w < 0.5) return vec3(xy, h);
@@ -135,6 +144,7 @@ void main() {
   vG = aG;
   vB = aB;
   vE = aE;
+  vMata = especieCor(aE.y);
   vV = aV;
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   vDist = -mv.z;
@@ -176,6 +186,7 @@ varying float vW;
 varying vec2 vG;
 varying vec4 vB;
 varying vec4 vE;
+varying vec3 vMata;
 varying float vDist;
 varying float vV;
 varying vec2 vUv;
@@ -215,12 +226,25 @@ vec3 talhao(vec2 q, float W, out float sebe) {
   float sulco = sin((dir < 0.5 ? a : b) * 700.0) * (1.0 - smoothstep(0.0015, 0.0045, W));
   return c * (1.0 + (k < 0.66 ? 0.10 : 0.02) * sulco);
 }
-vec3 especieCor(float e) {
-  if (e < 0.5) return vec3(0.16, 0.27, 0.11);
-  if (e < 1.5) return vec3(0.09, 0.20, 0.13);
-  if (e < 2.5) return vec3(0.58, 0.50, 0.17);
-  if (e < 3.5) return vec3(0.26, 0.50, 0.22);
-  return vec3(0.07, 0.10, 0.07);
+// Ruído em gradiente com derivadas: serve às rochas (relevo menor que a malha) e às manchas largas das planícies.
+vec2 grad2(vec2 p) { float a = 6.2831853 * hash(p); return vec2(cos(a), sin(a)); }
+vec3 gnoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p), u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0), du = 30.0 * f * f * (f * (f - 2.0) + 1.0);
+  vec2 ga = grad2(i), gb = grad2(i + vec2(1.0, 0.0)), gc = grad2(i + vec2(0.0, 1.0)), gd = grad2(i + vec2(1.0, 1.0));
+  float a = dot(ga, f), b = dot(gb, f - vec2(1.0, 0.0)), c = dot(gc, f - vec2(0.0, 1.0)), d = dot(gd, f - vec2(1.0, 1.0));
+  return vec3(a + u.x * (b - a) + u.y * (c - a) + u.x * u.y * (a - b - c + d),
+    ga + u.x * (gb - ga) + u.y * (gc - ga) + u.x * u.y * (ga - gb - gc + gd) + du * (u.yx * (a - b - c + d) + vec2(b, c) - a));
+}
+// manchas naturais: três oitavas giradas, em ~[0, 1], que somem quando não cabem no pixel
+float manchas(vec2 p, float escala, float w) {
+  float s = 0.5, a = 0.52;
+  for (int k = 0; k < 3; k++) {
+    s += a * gnoise(p / escala).x * (1.0 - smoothstep(0.25 * escala, escala, w));
+    p = mat2(0.8, 0.6, -0.6, 0.8) * p + 13.7;
+    escala *= 0.43;
+    a *= 0.6;
+  }
+  return clamp(s, 0.0, 1.0);
 }
 
 void main() {
@@ -228,7 +252,6 @@ void main() {
   vec3 V = normalize(cameraPosition - vWorld);
   float cert = vE.z;
   bool agua = vW > -20.0 && vH < vW - 0.0004;
-  float esp = floor(vE.y + 0.5);
   float treeVis = vV;
   vec3 col;
   vec3 N;
@@ -246,7 +269,9 @@ void main() {
   vec2 local = vUv * uSize, P1 = (local + uFase.xy) / 0.0625, P2 = (local + uFase.zw) / 0.5;
   float Wp = fwidth(local.x) + fwidth(local.y);
   vec4 tr = uTemTracado > 0.5 ? texture2D(uTracado, vUv * (255.0 / 256.0) + 0.5 / 256.0) : vec4(1000.0, 1000.0, 0.0, 0.0);
-  float rio = agua ? 0.0 : 1.0 - smoothstep(-max(Wp, 0.002), max(Wp, 0.002), tr.x);
+  // de longe o fio d'água engrossa até ficar visível, em vez de sumir entre os pixels
+  float fino = min(Wp * 0.9, 0.14) * smoothstep(0.004, 0.03, Wp);
+  float rio = agua ? 0.0 : 1.0 - smoothstep(-max(Wp, 0.002), max(Wp, 0.002), tr.x - fino);
   if (agua || rio > 0.0) {
     float prof = agua ? vW - vH : 0.02 + clamp(-tr.x, 0.0, 0.2) * 0.9;
     vec2 wp = vWorld.xy;
@@ -266,11 +291,12 @@ void main() {
     }
     vec3 raso = lin(vec3(0.16, 0.42, 0.48));
     vec3 fundo = lin(vec3(0.03, 0.10, 0.20));
-    if (!agua) { raso = lin(vec3(0.19, 0.32, 0.31)); fundo = lin(vec3(0.07, 0.18, 0.22)); }
+    if (!agua) { raso = lin(vec3(0.34, 0.50, 0.49)); fundo = lin(vec3(0.14, 0.33, 0.41)); }
     float k = exp(-prof * (agua ? 6.0 : 14.0));
     vec3 ca = mix(fundo, raso, k * 0.85);
     ca = mix(ca, lin(vec3(0.04, 0.11, 0.22)), smoothstep(0.5, 3.5, prof) * 0.6);
     if (agua) ca += smoothstep(0.0022, 0.0, prof) * 0.10 * (0.6 + 0.8 * vnoise(vWorld.xy * 22.0 + t * 0.4));
+    if (!agua) ca = mix(ca, lin(vec3(0.27, 0.51, 0.66)), smoothstep(0.02, 0.12, Wp) * 0.8);
     float fres = pow(1.0 - max(dot(N, V), 0.0), 4.0);
     float dif = max(dot(N, uSunDir), 0.0);
     vec3 R = reflect(-uSunDir, N);
@@ -291,26 +317,43 @@ void main() {
   if (agua) {
     col = corAgua;
   } else {
-    N = normalize(vec3(-vG.x * uExag, -vG.y * uExag, 1.0));
-    float slope = 1.0 - N.z;
     float h = vH;
     vec2 P = vWorld.xy;
     float W = fwidth(P.x) + fwidth(P.y);
+    // nas serras, cristas e ravinas menores que os triângulos da malha entram só no sombreado
+    float ingreme = length(vG), serra = smoothstep(0.02, 0.10, ingreme) * smoothstep(0.25, 0.9, h);
+    vec2 G = vG;
+    if (serra > 0.01) {
+      float malha = uSize / 48.0, e = max(min(malha * 1.6, 9.0), 0.5), a = 0.55;
+      vec2 q = P;
+      for (int k = 0; k < 3; k++) {
+        float cabe = 1.0 - smoothstep(0.2 * e, 0.7 * e, W);
+        if (cabe > 0.0) { vec3 g = gnoise(q / e + float(k) * 7.3); G += serra * cabe * a * ingreme * -sign(g.x) * g.yz * 1.1; }
+        e *= 0.46;
+        a *= 0.8;
+      }
+    }
+    N = normalize(vec3(-G * uExag, 1.0));
+    float slope = 1.0 - N.z;
     float d1 = detalheW(P, 1.6, W) * 0.7 + detalheW(P + 3.3, 0.55, W) * 0.3;
     float d2 = detalheW(P, 9.0, W);
-    float d3 = detalheW(P, 45.0, W);
+    float d3 = manchas(P, 60.0, W);
     // planícies e colinas
-    float umid = detalheW(P + 91.0, 140.0, W);
+    float umid = manchas(P + 91.0, 190.0, W);
     vec3 planicie = mix(vec3(0.31, 0.43, 0.19), vec3(0.47, 0.47, 0.27), d3);
-    planicie = mix(planicie, vec3(0.26, 0.38, 0.17), smoothstep(0.55, 0.8, umid) * 0.6);
-    planicie = mix(planicie, vec3(0.52, 0.49, 0.32), smoothstep(0.45, 0.2, umid) * 0.5);
-    planicie = mix(planicie, vec3(0.38, 0.40, 0.24), smoothstep(0.15, 0.6, h));
+    planicie = mix(planicie, vec3(0.26, 0.38, 0.17), smoothstep(0.5, 0.8, umid) * 0.65);
+    planicie = mix(planicie, vec3(0.52, 0.49, 0.32), smoothstep(0.46, 0.18, umid) * 0.45);
+    // capões e sebes: manchas pequenas de árvores que quebram as planícies à meia distância
+    float capao = smoothstep(0.60, 0.67, manchas(P + 50.0, 3.4, W) * 0.62 + manchas(P * 1.0 + 170.0, 24.0, W) * 0.38) * (1.0 - smoothstep(0.35, 0.8, h)) * (1.0 - smoothstep(0.5, 2.0, W));
+    // charnecas de altitude: urze e capim seco
+    planicie = mix(planicie, mix(vec3(0.40, 0.40, 0.25), vec3(0.37, 0.33, 0.24), d3), smoothstep(0.28, 0.85, h));
     vec3 exub = mix(vec3(0.27, 0.52, 0.20), vec3(0.40, 0.60, 0.26), d2);
     planicie = mix(planicie, exub, vE.w);
     col = planicie * (0.86 + 0.28 * d1);
+    col = mix(col, vec3(0.19, 0.30, 0.12) * (0.8 + 0.4 * d1), capao * 0.62 * smoothstep(0.012, 0.05, W));
     // biomas
     float pont = detalheW(P + 17.0, 2.4, W) * 0.6 + d1 * 0.4;
-    float borda = (pont - 0.5) * 0.9;
+    float borda = (pont - 0.5) * 0.9 + (manchas(P + 3.0, 26.0, W) - 0.5) * 0.45;
     float arido = smoothstep(0.25, 0.75, vB.z + borda);
     float pant = smoothstep(0.25, 0.75, vB.y + borda);
     float cinza = smoothstep(0.25, 0.75, vB.w + borda);
@@ -336,11 +379,16 @@ void main() {
     col = mix(col, vec3(0.74, 0.67, 0.50) * (0.92 + 0.14 * d1), areia * 0.8);
     // florestas
     float fdens = smoothstep(0.2, 0.7, vB.x + borda) * (0.8 + 0.4 * d1);
-    vec3 fc = especieCor(esp) * (0.8 + 0.4 * detalheW(P - 7.0, 0.7, W));
+    vec3 fc = vMata * (0.8 + 0.4 * detalheW(P - 7.0, 0.7, W));
     col = mix(col, fc, clamp(fdens, 0.0, 1.0) * (1.0 - max(0.65 * en.a, en.r)));
     // rocha nas encostas e nas alturas
-    vec3 rocha = mix(vec3(0.42, 0.39, 0.35), vec3(0.55, 0.52, 0.48), d2) * (0.85 + 0.3 * d1);
-    float pedra = smoothstep(0.35, 0.65, slope * uExag * 0.6 + smoothstep(1.4, 3.0, h) * 0.6);
+    float veio = manchas(P + 7.0, 7.0, W);
+    vec3 rocha = mix(vec3(0.33, 0.31, 0.29), vec3(0.53, 0.50, 0.46), veio) * (0.85 + 0.3 * d1);
+    rocha = mix(rocha, vec3(0.46, 0.40, 0.31), smoothstep(0.55, 0.8, d2) * 0.35);
+    rocha = mix(rocha, vec3(0.20, 0.17, 0.16) * (0.8 + 0.5 * veio), cinza * 0.85); // escória e lava velha
+    // a íngreme mostra a pedra; acima da linha das árvores a relva rareia de vez
+    float pedra = smoothstep(0.30, 0.62, slope * uExag * 0.42 + smoothstep(0.7, 1.9, h + (veio - 0.5) * 0.7) * 0.62);
+    pedra = max(pedra, smoothstep(0.10, 0.22, ingreme) * 0.55);
     col = mix(col, rocha, pedra);
     if (en.g > 0.01) {
       // tufos pequenos de perto; de longe, só um véu da cor das flores
@@ -364,9 +412,9 @@ void main() {
       }
     }
     // neve
-    float linhaNeve = uSnowLine - 0.0003 * max(0.0, vWorld.y - 300.0) + (d2 - 0.5) * 0.5;
-    float neve = smoothstep(linhaNeve - 0.15, linhaNeve + 0.15, h) * (1.0 - smoothstep(0.55, 0.85, slope * uExag * 0.5));
-    neve = max(neve, vE.x);
+    float linhaNeve = uSnowLine + 0.4 - 0.00012 * clamp(vWorld.y + 700.0, -900.0, 1300.0) + (veio - 0.5) * 1.7 + vE.w * 2.3; // em Númenor e Aman, só os cumes mais altos
+    float neve = smoothstep(linhaNeve - 0.6, linhaNeve + 0.45, h - 0.55 * max(dot(normalize(vec2(-G) + 1e-5), vec2(0.0, -1.0)), 0.0) * slope) * (1.0 - smoothstep(0.42, 0.8, slope * uExag * 0.5) * 0.9);
+    neve = max(neve * (1.0 - 0.95 * cinza), vE.x);
     col = mix(col, vec3(0.92, 0.94, 0.97) * (0.92 + 0.1 * d1), clamp(neve, 0.0, 1.0));
     // reconstrução artística: menos saturação
     float lum = dot(col, vec3(0.299, 0.587, 0.114));
