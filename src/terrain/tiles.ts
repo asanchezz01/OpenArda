@@ -14,7 +14,7 @@ const N = RES + 1;
 const RAIZ = 2500;
 // ponytail: cantos, meios das bordas e centro bastam para a caixa de um ladrilho curvado; ladrilhos raiz (2500 km) ficam um pouco folgados
 const CANTOS = [[0, 0], [1, 0], [0, 1], [1, 1], [0.5, 0], [0, 0.5], [1, 0.5], [0.5, 1], [0.5, 0.5]];
-const NIVEL_MAX = 7;
+const NIVEL_MAX = 9; // ladrilhos de 4,9 km, triângulos de ~100 m
 
 export interface DadosTile {
   h: Float32Array;
@@ -376,6 +376,8 @@ export class SistemaTerreno {
     const m = criarMaterialTile(this.uniformes);
     m.uniforms.uOrigin.value.set(t.x0, t.y0);
     m.uniforms.uSize.value = t.tam;
+    const fase = (v: number, p: number) => v - Math.floor(v / p) * p;
+    m.uniforms.uFase.value.set(fase(t.x0, 0.125), fase(t.y0, 0.125), fase(t.x0, 8), fase(t.y0, 8));
     m.uniforms.uSkirt.value = Math.max(0.3, t.tam * 0.01);
     m.uniforms.uMorph.value = prev ? 0 : 1;
     const mesh = new THREE.Mesh(g, m);

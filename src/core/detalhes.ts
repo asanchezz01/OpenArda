@@ -28,7 +28,7 @@ export function faseGondolin(t: number): FaseGondolin | null {
 export type FaseMinasTirith = 'sem-arvore' | 'arvore-viva' | 'arvore-morta';
 
 export const MINAS_TIRITH = lugarPorId.get('minas-anor')!;
-export const VISTA_MINAS_TIRITH: Vista = { x: MINAS_TIRITH.em[0], y: MINAS_TIRITH.em[1], d: 4.5, rumo: 265, inclinacao: 60 };
+export const VISTA_MINAS_TIRITH: Vista = { x: MINAS_TIRITH.em[0], y: MINAS_TIRITH.em[1], d: 2.7, rumo: 285, inclinacao: 63 };
 
 /** Estado da Árvore em cada fase de data/lugares.json (pela data de início da fase). */
 export const ARVORE_MINAS_TIRITH: Record<string, FaseMinasTirith> = {
@@ -53,7 +53,7 @@ export function faseMinasTirith(t: number): FaseMinasTirith | null {
  * e os da segunda a leste (O Senhor dos Anéis, Livro III, cap. 6).
  */
 export const EDORAS = lugarPorId.get('edoras')!;
-export const VISTA_EDORAS: Vista = { x: EDORAS.em[0], y: EDORAS.em[1], d: 2.6, rumo: 200, inclinacao: 62 };
+export const VISTA_EDORAS: Vista = { x: EDORAS.em[0], y: EDORAS.em[1], d: 1.7, rumo: 200, inclinacao: 62 };
 
 /** Ano da morte de cada rei (Apêndice A, II). */
 export const REIS_ROHAN = {

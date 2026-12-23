@@ -58,7 +58,7 @@ function gerar(modelo: ModeloTerreno, m: MsgTile) {
     const y = m.y0 + (j - 1) * passo;
     for (let i = 0; i < g; i++) {
       const x = m.x0 + (i - 1) * passo;
-      modelo.amostrar(x, y, a);
+      modelo.amostrar(x, y, a, passo);
       hg[j * g + i] = a.h;
       if (i >= 1 && i <= n && j >= 1 && j <= n) {
         const k = (j - 1) * n + (i - 1);

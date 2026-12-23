@@ -6,6 +6,7 @@ import type { Pt } from '../core/types';
 import { ativo, areaLugar, lugares, rios, estradasAtivas, statusLugar, terreno, territoriosAtivos, assinaturaPolitica } from '../core/data';
 import type { Tile } from '../terrain/tiles';
 import { hashString } from '../terrain/noise';
+import { NIVEL_TRACADO } from './tracados';
 
 export interface Camadas {
   reinos: boolean;
@@ -193,8 +194,9 @@ export class Sobreposicao {
     const c = this.camadas;
     // coleta o que cruza o ladrilho antes de alocar um canvas
     const terrs = c.reinos ? territoriosAtivos(t).filter((a) => a.pts.length && cruza(bboxPts(a.pts), x0, y0, tam, margem)) : [];
-    const rs = c.rios ? rios(t).filter((r) => nivel >= ((r.ordem ?? 2) === 1 ? 1 : (r.ordem ?? 2) === 2 ? 3 : 4) && cruza(bboxPts(r.pts!), x0, y0, tam, margem)) : [];
-    const es = c.estradas && nivel >= 3 ? estradasAtivas(t).filter((r) => cruza(bboxPts(r.pts!), x0, y0, tam, margem)) : [];
+    // de perto, rios e estradas vêm de Tracados
+    const rs = c.rios && nivel < NIVEL_TRACADO ? rios(t).filter((r) => nivel >= ((r.ordem ?? 2) === 1 ? 1 : (r.ordem ?? 2) === 2 ? 3 : 4) && cruza(bboxPts(r.pts!), x0, y0, tam, margem)) : [];
+    const es = c.estradas && nivel >= 3 && nivel < NIVEL_TRACADO ? estradasAtivas(t).filter((r) => cruza(bboxPts(r.pts!), x0, y0, tam, margem)) : [];
     const zonas = c.certeza ? terreno.feicoes.filter((f) => f.tipo === 'zona' && f.nivel === 'artistico' && ativo(f.id, f.de, f.ate, t) && f.contorno) : [];
     const costas = nivel <= 4 ? trechosDe(this.costas).filter((p) => cruza(p.bb, x0, y0, tam, margem)) : [];
     const vest = c.vestigios

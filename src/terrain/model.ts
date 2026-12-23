@@ -3,6 +3,7 @@
 // A mesma função roda nos workers (malhas) e na thread principal (consultas).
 
 import type { Cadeia, Feicao, Pt } from '../core/types';
+import { afastamento, distAssentamento } from './assentamentos';
 import { Noise, hashString, rng, smoothstep, clamp } from './noise';
 
 export interface Amostra {
@@ -117,6 +118,28 @@ function fractalizar(pts: Pt[], asp: number[], seed: number, minLen: number): Pt
     rec(a[0], a[1], b[0], b[1], asp[i], 0);
   }
   out.pop();
+  return out;
+}
+
+/** Segunda subdivisão das margens perto dos sítios 3D: enseadas e pontas menores, sem mexer no chão das maquetes. */
+function refinarMargem(pts: Pt[], seed: number, minLen: number, alcance = Infinity): Pt[] {
+  const out: Pt[] = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+    out.push(a);
+    if (alcance < Infinity && distAssentamento(mx, my) > alcance) continue;
+    const rand = rng(seed + i * 7919);
+    const rec = (p: Pt, q: Pt, prof: number) => {
+      const dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy);
+      if (len < minLen || prof > 5) return;
+      const cx = (p[0] + q[0]) / 2, cy = (p[1] + q[1]) / 2, amp = len * 0.17 * (rand() * 2 - 1) * afastamento(cx, cy);
+      const m: Pt = [cx - (dy / len) * amp, cy + (dx / len) * amp];
+      rec(p, m, prof + 1);
+      out.push(m);
+      rec(m, q, prof + 1);
+    };
+    rec(a, b, 0);
+  }
   return out;
 }
 
@@ -238,14 +261,14 @@ export class ModeloTerreno {
             a = a.slice(1).concat(a.slice(0, 1));
           }
           const fr = fractalizar(p, a, hashString(f.id), 2.2);
-          terras.push({ pts: fr, orig: p });
+          terras.push({ pts: refinarMargem(fr, hashString(f.id) + 1, 0.3, 30), orig: p });
           this.costas.push(fr);
           break;
         }
         case 'lago': {
           const { pts } = resolverContorno(f, cadeias);
           const fr = fractalizar(pts, pts.map(() => f.aspereza ?? 0.6), hashString(f.id), 1.5);
-          this.lagos.push({ ...toPoly(fr), nivel: Number(f.nivel ?? 0.1), prof: f.prof ?? 0.04 });
+          this.lagos.push({ ...toPoly(refinarMargem(fr, hashString(f.id) + 1, 0.2)), nivel: Number(f.nivel ?? 0.1), prof: f.prof ?? 0.04 });
           break;
         }
         case 'cordilheira': {
@@ -548,8 +571,8 @@ export class ModeloTerreno {
     return Math.max(0.25, mont);
   }
 
-  /** Amostra completa do terreno no ponto (x, y). */
-  amostrar(x: number, y: number, o: Amostra): Amostra {
+  /** Amostra completa do terreno no ponto (x, y); passo = espaçamento da malha (km), que limita o relevo fino. */
+  amostrar(x: number, y: number, o: Amostra, passo = 0): Amostra {
     const N = this.noise;
     const n1 = N.fbm(x / 520, y / 520, 3);
     const n2 = N.fbm(x / 70, y / 70, 4);
@@ -616,6 +639,12 @@ export class ModeloTerreno {
         base = base * (1 - m) + Math.min(base, piso) * m;
       }
       h = base + mont * smoothstep(0, 5, d);
+      // relevo fino: cristas e ravinas nas montanhas, ondulação leve nas terras baixas
+      const fino = passo < 0.45 ? (1 - smoothstep(0.12, 0.45, passo)) * smoothstep(0.5, 5, d) * afastamento(x, y) : 0;
+      if (fino > 0) {
+        const crista = mont > 0.02 ? 0.1 * Math.min(1, mont * 1.3) * (N.ridged(x / 2.1, y / 2.1, 3) - 0.45) : 0;
+        h += fino * Math.max(-h * 0.35, crista + 0.007 * N.fbm(x / 1.3, y / 1.3, 2));
+      }
       // rios escavam vales
       for (const r of this.rios) {
         const ordem = r.f.ordem ?? 2;
@@ -627,14 +656,23 @@ export class ModeloTerreno {
         h -= carve;
       }
       h = Math.max(h, 0.002);
+      // praia: a terra chega ao nível do mar na linha da costa
+      if (d < 0.4) h = Math.min(h, 0.0004 + 0.027 * d);
       // lagos
       for (const l of this.lagos) {
-        if (x < l.bb[0] || x > l.bb[2] || y < l.bb[1] || y > l.bb[3]) continue;
-        if (!pontoNoPoligono(x, y, l.pts, l.n)) continue;
+        const M = clamp(0.2 * Math.max(l.bb[2] - l.bb[0], l.bb[3] - l.bb[1]), 0.9, 5); // km em que a terra desce até a praia
+        if (x < l.bb[0] - M || x > l.bb[2] + M || y < l.bb[1] - M || y > l.bb[3] + M) continue;
         const db = distBorda(x, y, l.pts, l.n, true);
-        const fundo = l.nivel - 0.004 - l.prof * smoothstep(0, 12, db);
+        if (!pontoNoPoligono(x, y, l.pts, l.n)) {
+          if (h > l.nivel && db < M) h = Math.min(h, l.nivel + 0.022 * db + (h - l.nivel) * smoothstep(0, M, db));
+          else if (h <= l.nivel && db < 0.6) h = l.nivel + 0.022 * db * (1 - db / 0.6); // a margem nunca fica abaixo da água
+          if (db < 0.8 && h > l.nivel) agua = l.nivel;
+          continue;
+        }
+        // a altura cruza o nível da água exatamente na margem: a malha desenha a curva sem degraus
+        const fundo = l.nivel - Math.min(0.022 * db, 0.004 + l.prof * smoothstep(0, 12, db));
         // ilhas dentro de lagos surgem de montanhas/picos
-        h = Math.min(h, fundo) + Math.max(0, mont - l.nivel);
+        h = Math.min(h, fundo) + (M > 1 ? Math.max(0, mont - l.nivel) : 0);
         agua = l.nivel;
       }
     } else {
@@ -643,6 +681,7 @@ export class ModeloTerreno {
       const deep = 3.6 * smoothstep(25, 380, dd);
       h = -(shelf + deep * (0.8 + 0.25 * n1)) + 0.03 * n2;
       h = Math.min(h, -0.004);
+      if (dd < 0.4) h = Math.max(h, -0.0004 - 0.1 * dd);
     }
     // gelo marinho
     for (const g of this.gelos) {

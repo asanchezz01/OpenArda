@@ -30,6 +30,15 @@ export interface UniformesGlobais {
   uSnowLine: { value: number };
   uWarmth: { value: number };
   uOverlayLight: { value: number };
+  /** Texturas do chão visto de perto; nulas até carregarem (uTemChaoFino = 0). */
+  uRelva: { value: THREE.Texture | null };
+  uRocha: { value: THREE.Texture | null };
+  uOndas: { value: THREE.Texture | null };
+  uTemChaoFino: { value: number };
+  /** Entorno do sítio 3D mais próximo: r lavoura, g flores, b queimado, a relva viva. */
+  uChao: { value: THREE.Texture | null };
+  uChaoArea: { value: THREE.Vector4 }; // centro x, y, meia largura (km), opacidade
+  uFlor: { value: THREE.Color };
 }
 
 export function criarUniformesGlobais(): UniformesGlobais {
@@ -59,6 +68,13 @@ export function criarUniformesGlobais(): UniformesGlobais {
     uSnowLine: { value: 2.6 },
     uWarmth: { value: 0 },
     uOverlayLight: { value: 1 },
+    uRelva: { value: null },
+    uRocha: { value: null },
+    uOndas: { value: null },
+    uTemChaoFino: { value: 0 },
+    uChao: { value: null },
+    uChaoArea: { value: new THREE.Vector4(0, 0, 1, 0) },
+    uFlor: { value: new THREE.Color(1, 1, 1) },
   };
 }
 
@@ -83,6 +99,7 @@ attribute vec4 aE;
 attribute float aSkirt;
 attribute float aV;
 varying float vV;
+varying vec2 vUv;
 varying vec3 vWorld;
 varying float vH;
 varying float vW;
@@ -111,6 +128,7 @@ void main() {
   vec2 d = xy - uCurv.xy;
   z -= dot(d, d) * uCurv.z * 0.5;
   vec3 p = globo(xy, z);
+  vUv = position.xy;
   vWorld = vec3(xy, surf * uExag);
   vH = h;
   vW = w;
@@ -160,6 +178,17 @@ varying vec4 vB;
 varying vec4 vE;
 varying float vDist;
 varying float vV;
+varying vec2 vUv;
+uniform vec4 uFase; // origem do ladrilho dentro dos períodos das texturas (precisão)
+uniform sampler2D uTracado;
+uniform float uTemTracado;
+uniform sampler2D uRelva;
+uniform sampler2D uRocha;
+uniform sampler2D uOndas;
+uniform float uTemChaoFino;
+uniform sampler2D uChao;
+uniform vec4 uChaoArea;
+uniform vec3 uFlor;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p) {
@@ -174,6 +203,18 @@ float detalheW(vec2 p, float escala, float w) {
   return mix(0.5, vnoise(p / escala), a);
 }
 vec3 lin(vec3 c) { return pow(c, vec3(2.2)); }
+// Lavouras: talhões de 270 × 190 m em filas desencontradas (a mesma conta de divisa() em core/entornos.ts).
+vec3 talhao(vec2 q, float W, out float sebe) {
+  float u = q.x * 0.94 + q.y * 0.342, v = -q.x * 0.342 + q.y * 0.94;
+  float fila = floor(v / 0.19), uu = u + fract(fila * 0.618034) * 0.27, col = floor(uu / 0.27);
+  float a = fract(v / 0.19) * 0.19, b = fract(uu / 0.27) * 0.27;
+  float d = min(min(a, 0.19 - a), min(b, 0.27 - b));
+  sebe = 1.0 - smoothstep(0.004, 0.009 + W, d);
+  float k = hash(vec2(fila, col) + 7.0), dir = hash(vec2(col, fila) + 3.0);
+  vec3 c = k < 0.22 ? vec3(0.42, 0.31, 0.20) : k < 0.46 ? vec3(0.70, 0.60, 0.29) : k < 0.66 ? vec3(0.36, 0.48, 0.19) : k < 0.82 ? vec3(0.46, 0.52, 0.24) : vec3(0.30, 0.43, 0.18);
+  float sulco = sin((dir < 0.5 ? a : b) * 700.0) * (1.0 - smoothstep(0.0015, 0.0045, W));
+  return c * (1.0 + (k < 0.66 ? 0.10 : 0.02) * sulco);
+}
 vec3 especieCor(float e) {
   if (e < 0.5) return vec3(0.16, 0.27, 0.11);
   if (e < 1.5) return vec3(0.09, 0.20, 0.13);
@@ -193,6 +234,7 @@ void main() {
   vec3 N;
   float rough = 1.0;
   vec3 luz;
+  vec3 corAgua = vec3(0.0);
 
   // luz das Duas Árvores
   vec2 dT = uTreePos.xy - vWorld.xy;
@@ -201,38 +243,53 @@ void main() {
   fallT *= 1.0 - smoothstep(uTreeRadius * 0.8, uTreeRadius, distT);
   vec3 LT = normalize(vec3(dT, (uTreePos.z * uExag - vWorld.z) * 1.0 + distT * 0.04));
 
-  if (agua) {
-    float prof = vW - vH;
-    N = vec3(0.0, 0.0, 1.0);
+  vec2 local = vUv * uSize, P1 = (local + uFase.xy) / 0.0625, P2 = (local + uFase.zw) / 0.5;
+  float Wp = fwidth(local.x) + fwidth(local.y);
+  vec4 tr = uTemTracado > 0.5 ? texture2D(uTracado, vUv * (255.0 / 256.0) + 0.5 / 256.0) : vec4(1000.0, 1000.0, 0.0, 0.0);
+  float rio = agua ? 0.0 : 1.0 - smoothstep(-max(Wp, 0.002), max(Wp, 0.002), tr.x);
+  if (agua || rio > 0.0) {
+    float prof = agua ? vW - vH : 0.02 + clamp(-tr.x, 0.0, 0.2) * 0.9;
     vec2 wp = vWorld.xy;
     float t = uTime;
     float nA = vnoise(wp * 0.9 + vec2(t * 0.05, t * 0.03)) - 0.5;
     float nB = vnoise(wp * 2.3 - vec2(t * 0.04, -t * 0.06)) - 0.5;
     float wav = 1.0 - smoothstep(30.0, 400.0, vDist);
     N = normalize(vec3(nA * 0.12 * wav + nB * 0.06 * wav, nB * 0.12 * wav - nA * 0.05 * wav, 1.0));
+    float brilho = 260.0;
+    if (uTemChaoFino > 0.5) {
+      // ondulação de perto, levada pela correnteza nos rios
+      vec2 corr = agua ? vec2(0.35, 0.2) : tr.ba * 1.1;
+      vec2 o1 = texture2D(uOndas, P1 * 0.5 - corr * t * 0.11).xy - 0.5, o2 = texture2D(uOndas, P2 * 1.0 + vec2(-corr.y, corr.x) * t * 0.012 - corr * t * 0.03).xy - 0.5;
+      float perto = 1.0 - smoothstep(0.004, 0.05, Wp);
+      N = normalize(N + vec3((o1 * 0.30 + o2 * 0.42) * perto * (agua ? 1.0 : 0.55), 0.0));
+      brilho = mix(260.0, 90.0, perto);
+    }
     vec3 raso = lin(vec3(0.16, 0.42, 0.48));
     vec3 fundo = lin(vec3(0.03, 0.10, 0.20));
-    float k = exp(-prof * 6.0);
-    col = mix(fundo, raso, k * 0.85);
-    col = mix(col, lin(vec3(0.04, 0.11, 0.22)), smoothstep(0.5, 3.5, prof) * 0.6);
-    float espuma = smoothstep(0.015, 0.0, prof) * 0.12;
-    col += espuma;
+    if (!agua) { raso = lin(vec3(0.19, 0.32, 0.31)); fundo = lin(vec3(0.07, 0.18, 0.22)); }
+    float k = exp(-prof * (agua ? 6.0 : 14.0));
+    vec3 ca = mix(fundo, raso, k * 0.85);
+    ca = mix(ca, lin(vec3(0.04, 0.11, 0.22)), smoothstep(0.5, 3.5, prof) * 0.6);
+    if (agua) ca += smoothstep(0.0022, 0.0, prof) * 0.10 * (0.6 + 0.8 * vnoise(vWorld.xy * 22.0 + t * 0.4));
     float fres = pow(1.0 - max(dot(N, V), 0.0), 4.0);
     float dif = max(dot(N, uSunDir), 0.0);
     vec3 R = reflect(-uSunDir, N);
-    float spec = pow(max(dot(R, V), 0.0), 260.0) * 0.45 * wav;
+    float spec = pow(max(dot(R, V), 0.0), brilho) * 0.45 * wav;
     luz = uSky * 0.55 + uSunColor * (0.45 * dif);
-    col = col * luz + uSunColor * spec + lin(uSky) * fres * 0.5;
+    ca = ca * luz + uSunColor * spec + lin(uSky) * fres * 0.5;
     if (treeVis > 0.001) {
       vec3 RT = reflect(-LT, N);
       float sT = pow(max(dot(RT, V), 0.0), 40.0);
-      col += uTreeColor * treeVis * fallT * (0.35 + sT * 1.6);
+      ca += uTreeColor * treeVis * fallT * (0.35 + sT * 1.6);
     }
     vec3 dL1 = uLamp1Pos - vWorld; float f1 = 1.0 / (1.0 + pow(length(dL1.xy) / 1300.0, 2.0));
     vec3 dL2 = uLamp2Pos - vWorld; float f2 = 1.0 / (1.0 + pow(length(dL2.xy) / 1300.0, 2.0));
     vec3 Rl1 = reflect(-normalize(dL1 + vec3(0.0, 0.0, length(dL1.xy) * 0.25)), N);
     vec3 Rl2 = reflect(-normalize(dL2 + vec3(0.0, 0.0, length(dL2.xy) * 0.25)), N);
-    col = col * (1.0 + (uLamp1Color * f1 + uLamp2Color * f2) * 0.35) + (uLamp1Color * f1 * pow(max(dot(Rl1, V), 0.0), 60.0) + uLamp2Color * f2 * pow(max(dot(Rl2, V), 0.0), 60.0)) * 0.6;
+    corAgua = ca * (1.0 + (uLamp1Color * f1 + uLamp2Color * f2) * 0.35) + (uLamp1Color * f1 * pow(max(dot(Rl1, V), 0.0), 60.0) + uLamp2Color * f2 * pow(max(dot(Rl2, V), 0.0), 60.0)) * 0.6;
+  }
+  if (agua) {
+    col = corAgua;
   } else {
     N = normalize(vec3(-vG.x * uExag, -vG.y * uExag, 1.0));
     float slope = 1.0 - N.z;
@@ -260,14 +317,52 @@ void main() {
     col = mix(col, mix(vec3(0.66, 0.58, 0.40), vec3(0.76, 0.67, 0.48), d2) * (0.9 + 0.2 * d1), arido * 0.85);
     col = mix(col, mix(vec3(0.20, 0.27, 0.20), vec3(0.28, 0.33, 0.22), d1), pant * 0.85);
     col = mix(col, mix(vec3(0.17, 0.15, 0.14), vec3(0.26, 0.22, 0.19), d1), cinza);
+    // entorno do sítio 3D: relva viva, lavouras, flores, terra queimada
+    vec4 en = vec4(0.0);
+    vec2 qe = P - uChaoArea.xy;
+    if (uChaoArea.w > 0.0 && max(abs(qe.x), abs(qe.y)) < uChaoArea.z) en = texture2D(uChao, qe / uChaoArea.z * 0.5 + 0.5) * uChaoArea.w;
+    col = mix(col, mix(vec3(0.27, 0.35, 0.17), vec3(0.37, 0.42, 0.23), d1), en.a * 0.75 * (1.0 - cinza));
+    if (en.r > 0.01) {
+      float sebe;
+      vec3 ct = talhao(qe, W, sebe) * (0.92 + 0.16 * d1);
+      col = mix(col, mix(ct, vec3(0.23, 0.31, 0.13), sebe * 0.8), smoothstep(0.25, 0.6, en.r));
+    }
+    // margens dos rios: relva mais escura e úmida, com cascalho na beira
+    float umidade = (1.0 - smoothstep(0.0, 0.22, tr.x)) * (1.0 - cinza) * uTemTracado;
+    col = mix(col, vec3(0.27, 0.38, 0.16), umidade * 0.5);
+    col = mix(col, vec3(0.55, 0.50, 0.39), (1.0 - smoothstep(0.0, 0.012 + Wp, tr.x)) * 0.65 * uTemTracado);
+    // areia junto ao mar
+    float areia = (1.0 - smoothstep(0.0022, 0.0048, h + (pont - 0.5) * 0.002)) * (1.0 - smoothstep(0.02, 0.06, length(vG))) * (1.0 - pant);
+    col = mix(col, vec3(0.74, 0.67, 0.50) * (0.92 + 0.14 * d1), areia * 0.8);
     // florestas
     float fdens = smoothstep(0.2, 0.7, vB.x + borda) * (0.8 + 0.4 * d1);
     vec3 fc = especieCor(esp) * (0.8 + 0.4 * detalheW(P - 7.0, 0.7, W));
-    col = mix(col, fc, clamp(fdens, 0.0, 1.0));
+    col = mix(col, fc, clamp(fdens, 0.0, 1.0) * (1.0 - max(0.65 * en.a, en.r)));
     // rocha nas encostas e nas alturas
     vec3 rocha = mix(vec3(0.42, 0.39, 0.35), vec3(0.55, 0.52, 0.48), d2) * (0.85 + 0.3 * d1);
     float pedra = smoothstep(0.35, 0.65, slope * uExag * 0.6 + smoothstep(1.4, 3.0, h) * 0.6);
     col = mix(col, rocha, pedra);
+    if (en.g > 0.01) {
+      // tufos pequenos de perto; de longe, só um véu da cor das flores
+      float tufo = smoothstep(0.62, 0.82, vnoise(qe / 0.009)) * smoothstep(0.35, 0.75, vnoise(qe / 0.07 + 5.0)) * (1.0 - smoothstep(0.003, 0.012, Wp));
+      col = mix(col, uFlor, en.g * (0.09 + 0.6 * tufo) * (1.0 - pedra));
+    }
+    if (en.b > 0.01) {
+      float cha = vnoise(qe / 0.29) * 0.6 + d1 * 0.4;
+      col = mix(col, mix(vec3(0.13, 0.115, 0.105), vec3(0.31, 0.265, 0.22), cha), en.b * (0.88 - 0.3 * pedra));
+      float fenda = smoothstep(0.045, 0.012, abs(vnoise(qe / 0.9 + 31.0) - 0.5)) * step(0.55, vnoise(qe / 3.8 + 9.0));
+      col *= 1.0 - 0.65 * fenda * en.b * cinza;
+    }
+    // trilha de terra batida
+    col = mix(col, vec3(0.56, 0.47, 0.34) * (0.9 + 0.2 * d1), (1.0 - smoothstep(-0.003, 0.004 + Wp, tr.y)) * 0.85 * uTemTracado);
+    // grão das texturas de perto (média 0,72)
+    if (uTemChaoFino > 0.5) {
+      float perto = 1.0 - smoothstep(0.02, 0.12, Wp);
+      if (perto > 0.0) {
+        vec3 g1 = mix(texture2D(uRelva, P1).rgb, texture2D(uRocha, P1 * 0.5).rgb, pedra) / 0.72, g2 = mix(texture2D(uRelva, P2 * 1.0 + 0.37).rgb, texture2D(uRocha, P2 + 0.21).rgb, pedra) / 0.72;
+        col *= mix(vec3(1.0), pow(g1 * g2, vec3(0.9)) * vec3(0.80, 0.80, 0.78), perto);
+      }
+    }
     // neve
     float linhaNeve = uSnowLine - 0.0003 * max(0.0, vWorld.y - 300.0) + (d2 - 0.5) * 0.5;
     float neve = smoothstep(linhaNeve - 0.15, linhaNeve + 0.15, h) * (1.0 - smoothstep(0.55, 0.85, slope * uExag * 0.5));
@@ -296,6 +391,7 @@ void main() {
     vec3 L2 = normalize(dL2 + vec3(0.0, 0.0, length(dL2.xy) * 0.3));
     luz += uLamp1Color * f1 * (0.3 + 0.7 * max(dot(N, L1), 0.0)) + uLamp2Color * f2 * (0.3 + 0.7 * max(dot(N, L2), 0.0));
     col *= luz;
+    col = mix(col, corAgua, rio);
     // brilho próprio de Aman em modo velado
     col = mix(col, col * 0.8 + lin(vec3(0.95, 0.85, 0.55)) * 0.12, uVeil);
   }
@@ -303,7 +399,8 @@ void main() {
   if (uHasOverlay > 0.5) {
     vec2 uv = (vWorld.xy - uOrigin) / uSize;
     vec4 ov = texture2D(uOverlay, uv);
-    col = mix(col, ov.rgb * uOverlayLight, ov.a);
+    // de perto a paisagem fala mais alto que as cores dos reinos
+    col = mix(col, ov.rgb * uOverlayLight, ov.a * mix(1.0, 0.22, (1.0 - smoothstep(12.0, 70.0, vDist)) * uTemChaoFino));
   }
   // névoa atmosférica
   float fog = 1.0 - exp(-pow(vDist * uFogDensity, 1.25));
@@ -315,6 +412,23 @@ void main() {
 }
 `;
 
+/** Texturas do chão próximo, comuns a todos os ladrilhos. */
+export function carregarChaoFino(us: UniformesGlobais[], base = './') {
+  const carregador = new THREE.TextureLoader();
+  Promise.all((['relva', 'rocha', 'ondas'] as const).map((n) => carregador.loadAsync(`${base}texturas3d/${n}.webp`))).then(([relva, rocha, ondas]) => {
+    for (const t of [relva, rocha, ondas]) {
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.anisotropy = 4;
+    }
+    for (const u of us) {
+      u.uRelva.value = relva;
+      u.uRocha.value = rocha;
+      u.uOndas.value = ondas;
+      u.uTemChaoFino.value = 1;
+    }
+  }, () => { /* sem as texturas, o chão continua só com as cores do atlas */ });
+}
+
 export function criarMaterialTile(g: UniformesGlobais): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {
@@ -325,6 +439,9 @@ export function criarMaterialTile(g: UniformesGlobais): THREE.ShaderMaterial {
       uSkirt: { value: 1 },
       uOverlay: { value: null },
       uHasOverlay: { value: 0 },
+      uTracado: { value: null },
+      uTemTracado: { value: 0 },
+      uFase: { value: new THREE.Vector4() },
     },
     vertexShader: vert,
     fragmentShader: frag,

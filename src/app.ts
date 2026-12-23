@@ -8,8 +8,11 @@ import { aplicarIluminacao, criarUniformesCeu, luzDasArvores, regimeDe, type Uni
 import { Rotulos } from './render/labels';
 import { Globo } from './render/globo';
 import { DetalhesReinos } from './render/detalhes';
+import { BibliotecaModelos } from './render/modelos';
+import { Entornos } from './render/entorno';
+import { Tracados } from './render/tracados';
 import { Sobreposicao, CAMADAS_PADRAO, type Camadas } from './render/overlay';
-import { criarUniformesGlobais, type UniformesGlobais } from './terrain/material';
+import { carregarChaoFino, criarUniformesGlobais, type UniformesGlobais } from './terrain/material';
 import { PoolWorkers, SistemaTerreno } from './terrain/tiles';
 import { ModeloTerreno } from './terrain/model';
 import { estadoTerreno, terreno, tempo, eras, jornadas, lugarPorId, reinoPorId, statusLugar, lugares } from './core/data';
@@ -48,7 +51,9 @@ export class App {
   private estrada: THREE.Mesh;
   private brilhos!: Record<'illuin' | 'ormal' | 'telperion' | 'laurelin', THREE.Sprite>;
   private cena = new THREE.Scene();
-  private detalhes = new DetalhesReinos();
+  private detalhes = new DetalhesReinos(new BibliotecaModelos(), new Entornos((assinatura, x0, y0, tamanho, res) => this.pool.pedir({ tipo: 'tile', assinatura, x0, y0, tamanho, res, luz: null }, 0, () => false)));
+  private tracados = new Tracados();
+  private tracadosB = new Tracados();
   private modelos = new Map<string, ModeloTerreno>();
   private ouvintes: Ouvinte[] = [];
   private relogio = new THREE.Clock();
@@ -121,6 +126,7 @@ export class App {
 
     // Aman velada (modo Caminho Reto)
     this.veuUniformes = criarUniformesGlobais();
+    carregarChaoFino([this.A.uniformes, this.B.uniformes]);
     this.veu = new SistemaTerreno(this.pool, this.veuUniformes, { regiao: [-4900, -2600, -2900, 2100], luzArvores: () => null });
     this.veu.grupo.visible = false;
     this.cena.add(this.veu.grupo);
@@ -699,7 +705,9 @@ export class App {
     this.sobreposicao.costas = this.modeloDe(this.A)?.costas ?? [];
     this.sobreposicao.sigCostas = this.A.assinaturaModelo;
     this.sobreposicao.atualizar(this.A.sistema.visiveis, this.A.t, (tile, tex) => this.A.sistema.definirOverlay(tile, tex));
+    this.tracados.atualizar(this.A.sistema.visiveis, this.A.t, this.camadas);
     if (this.comparando) {
+      this.tracadosB.atualizar(this.B.sistema.visiveis, this.B.t, this.camadas);
       this.sobreposicaoB.costas = this.modeloDe(this.B)?.costas ?? [];
       this.sobreposicaoB.sigCostas = this.B.assinaturaModelo;
       this.sobreposicaoB.atualizar(this.B.sistema.visiveis, this.B.t, (tile, tex) => this.B.sistema.definirOverlay(tile, tex), 4);

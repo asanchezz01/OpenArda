@@ -3,6 +3,7 @@
 
 import type { App } from '../app';
 import type { Evento, Lugar, Reino, StatusLugar } from '../core/types';
+import { ENTORNOS } from '../core/entornos';
 import { NOVAS_VISITAS, PONTOS_GONDOLIN, PORTOES_ECHOR } from '../core/visitas';
 import {
   tempo,
@@ -136,6 +137,8 @@ export function fichaLugar(app: App, l: Lugar): string {
   if (l.id === 'romenna') html += detalheRomenna();
   if (l.id === 'numenor') html += visitasDaIlha();
   html += NOVAS_VISITAS.filter((v) => v.id === l.id).map(detalheNovaVisita).join('');
+  const entorno = ENTORNOS[l.id];
+  if (entorno?.raio) html += `<section class="bloco"><h3>Entorno</h3><p>${esc(entorno.texto)}</p><p class="nota">${esc(entorno.ressalva)}</p></section>`;
 
   if (l.id === 'ezellohar') {
     const f = app.faseArvores();

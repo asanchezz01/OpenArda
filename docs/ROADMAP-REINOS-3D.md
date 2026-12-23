@@ -233,6 +233,63 @@ O Livro II de *A Sociedade do Anel*, capítulos 4 e 5, orienta a subida de duzen
 
 O desenho de Tolkien orienta a parede rochosa da entrada oeste. Ted Nasmith oferece referências para a aproximação pelo lago e John Howe para a silhueta da ponte contra o abismo. As distâncias, a geologia, os perfis da cantaria e a distribuição da luz fora das passagens descritas são escolhas da reconstrução. [Desenhos de J. R. R. Tolkien](https://www.tolkienestate.com/painting/the-lord-of-the-rings/), [*Moria Gate* de Ted Nasmith](https://www.tednasmith.com/tolkien/moria-gate-2021/), [*The Bridge of Khazad-dum* de John Howe](https://www.john-howe.com/portfolio/gallery/details.php?image_id=81)
 
+## Modelos no Blender
+
+**Implementado em 22 de dezembro de 2026.** As maquetes foram revistas no Blender e refeitas em alta definição. A camada em `src/render/detalhes.ts` pede cada modelo a `src/render/modelos.ts`, que usa o arquivo de `public/modelos3d` indicado no manifesto `src/render/modelos3d.json`. A versão procedural continua no código: serve de planta para os scripts, aparece enquanto o arquivo não chega e cobre falhas de rede.
+
+![Antes e depois de seis sítios: versão procedural à esquerda, modelo do Blender à direita](capturas/14-modelos-blender.jpg)
+
+| Grupo | Sítios | Scripts |
+| --- | --- | --- |
+| Remodelados desde o início | Barad-dûr, Minas Ithil/Morgul, Carn Dûm, Angband, Annúminas, Fornost, Ost-in-Edhil, Osgiliath, Tirion, Valmar, Mithlond, Tol Uinen, Grande Armada, Erebor, Salões de Thranduil, corte de Nargothrond, Abismo de Helm, Caras Galadhon, Orfalch Echor, Rammas Echor, Meneltarma, Minas Tirith, Edoras | `fortalezas.py`, `cidades.py`, `ermos.py`, `reinos.py` |
+| Refeitos peça a peça sobre a planta existente | Gondolin, Armenelos, Rómenna, Menegroth, Nargothrond, Khazad-dûm, Andúnië, Avallónë, Eldalondë, Nindamos, Emerië, Hyarastorni, Noirinan | `enriquecer.py` |
+
+No topo do Meneltarma só a estrada foi refeita. O santuário ficava a céu aberto e nunca teve construção.
+
+### Gerar de novo
+
+É preciso ter o Blender 5.3 (`brew install --cask blender`) e as dependências do projeto. Os comandos partem da raiz do repositório, e `/tmp/arda` é uma pasta de trabalho.
+
+```bash
+mkdir -p /tmp/arda/glb /tmp/arda/previa
+npx vite-node scripts/blender/exportar-plantas.ts /tmp/arda/plantas
+blender -b -P scripts/blender/montar.py -- --dump /tmp/arda/plantas --saida /tmp/arda/glb --previa /tmp/arda/previa tirion--ativo khazad-dum
+node scripts/blender/empacotar.mjs /tmp/arda/glb tirion--ativo khazad-dum
+```
+
+As chaves (`tirion--ativo`, `khazad-dum`) são as de `scripts/blender/sitios.py`: `sítio--fase` quando cada fase tem seu arquivo, ou só `sítio` quando um arquivo reúne todas. Nesse caso, os nós `se:fase|fase` aparecem apenas nas fases citadas. As texturas de `public/texturas3d` vêm de `texturas.py`.
+
+Se a planta procedural ou o relevo sob um sítio mudar, exporte as plantas e monte o modelo de novo. O teste `tests/modelos.test.ts` acusa fases sem modelo e arquivos sem uso, mas não percebe uma maquete desatualizada.
+
+## Entornos dos sítios
+
+**Implementado em 22 de dezembro de 2026.** Vegetação, chão, relevo próximo, rios e lagos em volta das maquetes.
+
+![Antes e depois do entorno em seis sítios](capturas/15-entornos.jpg)
+
+Cada sítio tem uma receita em `src/core/entornos.ts`: que plantas crescem, onde e com que densidade, o que cobre o chão e em quais fases da linha do tempo. Os campos `texto` e `ressalva` da receita aparecem na ficha do lugar e separam o que a obra descreve do que o atlas interpretou. Larguras de rios, mistura exata das espécies, desenho dos talhões e limites das matas são quase sempre interpretação.
+
+| Parte | Onde fica | O que faz |
+| --- | --- | --- |
+| Plantas | `src/render/entorno.ts` | Sorteia até 60 mil plantas por sítio e as desenha com o atlas `arvores.webp`: 19 tipos, vistos de 8 direções e 4 elevações. Em telas pequenas usa 40% da densidade. |
+| Chão | `src/render/entorno.ts`, `src/terrain/material.ts` | Relva, lavouras, flores e terra queimada. O terreno recebe a mancha de um sítio por vez, o que ocupa mais da vista. |
+| Rios e estradas | `src/terrain/cursos.ts`, `src/render/tracados.ts` | De perto, a linha dos dados vira uma curva com largura, margens e meandros. Os meandros somem junto às maquetes. |
+| Relevo e margens | `src/terrain/model.ts`, `src/terrain/assentamentos.ts` | Relevo fino e praias perto dos sítios. O chão sob as maquetes não muda. |
+
+O arquivo `.json` ao lado de cada modelo guarda as plantas que pertencem à maquete e o contorno do chão ocupado, para nenhuma árvore nascer dentro de uma casa.
+
+Em `data/terreno.json` entraram o Sirannon, o Morgulduin, o Ringwil, o rio do Abismo de Helm e o Kheled-zâram, além de dois vales, diante de Erebor e no Vale do Riacho-escuro. O Snowbourn, o Celduin, o Veio-de-Prata, o Narog e o Rio da Floresta foram ajustados para passar junto aos sítios.
+
+Para refazer as árvores e a ondulação da água:
+
+```bash
+blender -b -P scripts/blender/arvores.py -- /tmp/arda/arvores
+uv run --with pillow --with numpy python scripts/blender/atlas-arvores.py /tmp/arda/arvores
+uv run --with numpy --with pillow python scripts/blender/ondas.py
+```
+
+A lista de espécies se repete em `src/core/entornos.ts`, `scripts/blender/arvores.py` e `scripts/blender/atelie.py`, sempre na mesma ordem. O teste `tests/entornos.test.ts` confere essa ordem, a posição dos sítios e alguns pontos descritos nos textos.
+
 ## Critérios para concluir cada reino
 
 - Cidade localizável pela busca, pela ficha e por um atalho de visita.
