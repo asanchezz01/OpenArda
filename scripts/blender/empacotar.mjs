@@ -28,6 +28,6 @@ await Promise.all(Array.from({ length: 6 }, async () => {
 }));
 console.log(`Total: ${(total / 1e6).toFixed(1)} MB`);
 // Fases com o mesmo conteúdo usam o mesmo arquivo.
-const iguais = { 'erebor--integra': 'erebor--thrain', 'erebor--restaurada': 'erebor--thrain', 'nargothrond--ponte-corte': 'nargothrond--integra-corte' };
+const iguais = { 'erebor--integra': 'erebor--thrain', 'erebor--restaurada': 'erebor--thrain', 'nargothrond--ponte-corte': 'nargothrond--integra-corte', 'doriath--destruido': 'doriath--ativo' };
 for (const [fase, outra] of Object.entries(iguais)) if (manifesto[outra]) manifesto[fase] = manifesto[outra];
 writeFileSync(caminho, JSON.stringify(Object.fromEntries(Object.entries(manifesto).sort()), null, 1) + '\n');

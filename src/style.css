@@ -1603,7 +1603,7 @@ details summary {
   max-width: 100%;
   font: inherit;
 }
-.lugares-lista :is(input, select, button[type='submit']), .personagens-filtro input {
+.lugares-lista :is(input, select, button[type='submit']), .filtro-nomes input {
   padding: 6px 10px;
   border: 1px solid var(--linha);
   border-radius: 6px;
@@ -2322,12 +2322,14 @@ details summary {
 }
 
 /* ---------- galerias de personagens ---------- */
-.personagens-filtro {
+/* também nas fotografias e nas criações em 3D */
+.filtro-nomes {
   display: grid;
   gap: 4px;
+  margin-top: 12px;
   max-width: 360px;
 }
-.personagens-filtro input { min-height: 44px; width: 100%; font: inherit; }
+.filtro-nomes input { min-height: 44px; width: 100%; font: inherit; }
 .valar-grade {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));

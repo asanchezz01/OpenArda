@@ -174,7 +174,7 @@ const personagensOrdenados = [...pessoas].sort((a, b) => a.nome.localeCompare(b.
 
 export function fichaPersonagens(filtro: string): string {
   return `<header class="ficha-cab"><h2>Personagens</h2></header>
-    <label class="personagens-filtro">Filtrar por nome ou alcunha <input type="search" id="personagens-busca" autocomplete="off" value="${esc(filtro)}"></label>
+    <label class="filtro-nomes">Filtrar por nome ou alcunha <input type="search" id="personagens-busca" autocomplete="off" value="${esc(filtro)}"></label>
     <p class="nota" id="personagens-contagem" role="status"></p>
     <ul class="valar-grade" role="list">${personagensOrdenados.map((p) => cartaoGaleria(p)).join('')}</ul>`;
 }

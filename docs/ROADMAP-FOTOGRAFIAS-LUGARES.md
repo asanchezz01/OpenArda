@@ -439,12 +439,16 @@ O Condado; Bri; Erebor e Valle; Esgaroth; a Floresta das Trevas; Dol Guldur; Fan
 
 Florestas, cordilheiras, mares e regiões que hoje só existem como áreas no mapa: as Hithaeglir, as Ered Nimrais, as Pelóri, Belegaer, Mar de Rhûn, os Pântanos Mortos. Útil para a consulta "o que havia aqui?" em lugares sem cidade.
 
+## Da fotografia à maquete
+
+**Implementado em 23 de dezembro de 2026.** As 78 fotografias têm uma representação em 3D, e o botão **3D** da tela da foto leva até ela, na época retratada. `src/core/fotos3d.ts` faz a ligação: por padrão vale a visita do próprio lugar, e a tabela registra as exceções, que são os lugares com outro nome no catálogo (o Condado leva à Vila dos Hobbits), os interiores e as fotos com enquadramento próprio. O teste `tests/navegacao.test.ts` percorre todas as fotos. Uma foto nova precisa de uma visita em `src/core/visitas.ts` que exista na data dela.
+
 ## Casos que precisam de decisão própria
 
 | Caso | Tratamento previsto |
 | --- | --- |
 | Lugares nunca descritos em detalhe (Nogrod, Carn Dûm, Umbar) | Gerar só depois de registrar o que se sabe. Na legenda, a foto aparece como predominantemente artística. |
-| Interiores (Menegroth, Khazad-dûm, Aglarond) | Fotografias entregues na etapa 7. Menegroth e Khazad-dûm também têm salões em corte. A visita 3D de Aglarond mostra a entrada. |
+| Interiores (Menegroth, Khazad-dûm, Aglarond) | Fotografias entregues na etapa 7. Os três têm maquete: Menegroth e o Primeiro Salão de Khazad-dûm aparecem em corte, e a gruta de Aglarond se abre no fundo do Abismo de Helm. |
 | Sauron, o Olho, o Balrog e criaturas | Fora das fotos de lugar. Paisagens não incluem figuras sobrenaturais em primeiro plano. |
 | Aman depois de 3319 S.E. | Sem foto nova: a última foto com a nota "Retirado dos círculos do mundo". |
 | Versões divergentes (forma de Gondolin, posição de portões) | Seguir *O Silmarillion* publicado, como o resto do atlas, e registrar a alternativa na nota. |

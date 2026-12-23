@@ -11,6 +11,7 @@ import * as pecas from '../../src/render/oficina';
 import * as vistas from '../../src/core/detalhes';
 import { NOVAS_VISITAS } from '../../src/core/visitas';
 import { SITIOS } from '../../src/render/detalhes';
+import { ESBOCOS } from '../../src/render/paisagens-naturais';
 
 const [saida, ...so] = process.argv.slice(2);
 if (!saida) throw new Error('informe a pasta de saída');
@@ -32,7 +33,7 @@ function relevo(t: number) {
 
 /** Um instante de cada fase, percorrendo a linha do tempo ano a ano. */
 function* fases() {
-  const instantes = new Set(['AL:#al-aman', 'AA:inicio', 'AA:#aa-menegroth', 'AA:#aa-primeira-batalha', 'AA:#aa-silmarils'].map((r) => tempo.cursor(r)));
+  const instantes = new Set(['AL:#al-aman', 'AA:inicio', 'AA:#aa-menegroth', 'AA:#aa-primeira-batalha', 'AA:#aa-silmarils', 'AA:#aa-helcaraxe'].map((r) => tempo.cursor(r)));
   for (const [era, fim] of [['PE', 590], ['SE', 3441], ['TE', 3021]] as const) for (let ano = 1; ano <= fim; ano++) instantes.add(tempo.tAno(era, ano));
   for (const s of SITIOS) {
     const vistas = new Set<string>();
@@ -106,7 +107,8 @@ for (const { s, fase: faseBase, t, corte } of fases()) {
   };
   visitar(raiz, -1);
   // Amostra do relevo em volta, relativa ao assentamento: serve de chão nas revisões e nos encaixes.
-  const lado = 65, alcance = Math.max(1.5, Math.min(12, (s.alcance ?? 14) / 2.4));
+  // As paisagens modelam o próprio relevo e precisam de uma amostra mais fina, para a emenda cair no lugar.
+  const lado = id in ESBOCOS ? 193 : 65, alcance = Math.max(1.5, Math.min(12, (s.alcance ?? 14) / 2.4));
   const chao: number[] = [];
   for (let j = 0; j < lado; j++) for (let i = 0; i < lado; i++) {
     chao.push(m.altura(em[0] + (i / (lado - 1) * 2 - 1) * alcance, em[1] + (j / (lado - 1) * 2 - 1) * alcance) - h);

@@ -14,6 +14,7 @@ import { criarArmenelos, criarRomenna } from './numenor';
 import { criarAndunie, criarEldalonde, criarEmerie, criarHyarastorni, criarNindamos, criarNoirinan } from './numenor-assentamentos';
 import { criarMenegroth } from './menegroth';
 import { criarKhazadDum } from './khazad-dum';
+import { PAISAGENS } from './paisagens-naturais';
 import { POVOADOS } from './povoados';
 import type { Entornos } from './entorno';
 import { entradaDe, type BibliotecaModelos } from './modelos';
@@ -69,6 +70,7 @@ const ARQUITETURA: Record<string, Sitio['criar']> = {
   'saloes-thranduil': (f) => criarSaloes('Salões de Thranduil', f),
   'cinturao-melian': (_f, terreno, em, h) => criarCinturao(terreno, em, h),
   ...POVOADOS,
+  ...PAISAGENS,
 };
 
 export const SITIOS: Sitio[] = [

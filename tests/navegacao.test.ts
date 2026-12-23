@@ -1,8 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import type { App } from '../src/app';
-import { eras, jornadas, tempo } from '../src/core/data';
+import { eras, jornadas, lugares, reinos, tempo } from '../src/core/data';
+import { fotos, momento } from '../src/core/fotografias';
+import { visitaDaFoto } from '../src/core/fotos3d';
 import { pessoaPorId } from '../src/core/linhagens';
+import type { Vista } from '../src/core/types';
 import { NOVAS_VISITAS } from '../src/core/visitas';
 import { Interface } from '../src/ui/interface';
 import { montarListaLugares } from '../src/ui/lugares';
@@ -271,6 +274,165 @@ describe('Ver no mapa a partir das fotografias', () => {
     expect(el<HTMLDialogElement>('#fotos-tela').open).toBe(false);
     expect(app.definirTempo).not.toHaveBeenCalled();
     expect(el('#painel h2').textContent).toBe('Bri');
+  });
+});
+
+describe('3D a partir das fotografias', () => {
+  beforeEach(() => {
+    Object.assign(app, { definirCamada: vi.fn(), definirCorte: vi.fn(), ladoAtual: vi.fn(), retanguloDe: () => ({ width: 1200, height: 800 }) });
+  });
+
+  const botao = (id: string) => {
+    ui.executar('foto', { id });
+    return el('#fotos-tela .acoes [data-acao$="-3d"]');
+  };
+
+  it.each(fotos.map((f) => [f.id, f] as const))('%s leva à maquete na época da foto', (id, f) => {
+    const b = botao(id), visita = visitaDaFoto(f);
+    expect(b.textContent).toBe('3D');
+    b.click();
+    expect(el<HTMLDialogElement>('#fotos-tela').open).toBe(false);
+    expect(app.t).toBe(momento(f)); // a maquete existe no momento da foto: a visita não precisou mudar de época
+    const nova = NOVAS_VISITAS.find((v) => v.id === visita.id), voo = vi.mocked(app.voar).mock.lastCall![0] as Vista;
+    if (nova) expect(nova.fase(app.t)).not.toBeNull();
+    const ponto = nova?.pontos?.find((p) => p.nome === visita.ponto);
+    expect(!!ponto).toBe(!!visita.ponto);
+    if (ponto) expect([voo.x, voo.y, voo.rumo]).toEqual([nova!.vista.x + ponto.dx, nova!.vista.y + ponto.dy, ponto.rumo]);
+  });
+
+  it('abre o corte nos salões e a fachada nas fotos de fora', () => {
+    botao('menegroth-salao-pe400').click();
+    expect(app.definirCorte).toHaveBeenLastCalledWith('menegroth', true);
+    const salao = vi.mocked(app.voar).mock.lastCall![0] as Vista;
+    expect(salao.d).toBeLessThan(0.5);
+    botao('menegroth-pe400').click();
+    expect(vi.mocked(app.voar).mock.lastCall![0]).not.toMatchObject({ rumo: salao.rumo });
+    expect(app.definirCorte).toHaveBeenLastCalledWith('menegroth', false);
+    botao('nargothrond-pe400').click();
+    expect(app.definirCorte).toHaveBeenLastCalledWith('nargothrond', false);
+  });
+
+  it('com o enquadramento fixo, avisa sem mudar a época nem voar', () => {
+    const t = app.t;
+    app.travado = true;
+    botao('bri-te3018').click();
+    expect(app.t).toBe(t);
+    expect(app.voar).not.toHaveBeenCalled();
+    expect(el<HTMLDialogElement>('#fotos-tela').open).toBe(false);
+    expect(document.body.textContent).toContain('destrave para visitar Bri');
+  });
+});
+
+describe('busca por nome nas fotografias e nas criações em 3D', () => {
+  const digitar = (seletor: string, texto: string) => {
+    const campo = el<HTMLInputElement>(seletor);
+    campo.value = texto;
+    campo.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  const visiveis = (seletor: string, dado: string) =>
+    [...document.querySelectorAll<HTMLElement>(`${seletor} [data-nomes]:not([hidden]) [data-acao]`)].map((b) => b.dataset[dado]);
+
+  it('encontra as visitas em 3D por outros nomes, grafias e região, e esconde os grupos vazios', () => {
+    ui.executar('catalogo-3d', {});
+    const total = NOVAS_VISITAS.length + 8;
+    expect(el('#catalogo-3d-contagem').textContent).toBe(`${total} criações`);
+    for (const [q, id] of [
+      ['Valfenda', 'imladris'], ['rivendell', 'imladris'], ['Moria', 'khazad-dum'], ['khazaddum', 'khazad-dum'], ['kazad dum', 'khazad-dum'],
+      ['Gondolim', 'gondolin'], ['minas tirith', 'minas-tirith'], ['mundburg', 'minas-tirith'], ['amonsul', 'amon-sul'], ['Topo-do-Vento', 'amon-sul'],
+      ['helms deep', 'abismo-de-helm'], ['Porto dos Cisnes', 'alqualonde'], ['Morgul', 'minas-ithil'], ['Hobbiton', 'vila-dos-hobbits'],
+    ]) {
+      digitar('#catalogo-3d-busca', q);
+      expect(visiveis('.lista-3d', 'id'), q).toContain(id);
+      expect(visiveis('.lista-3d', 'id').length, q).toBeLessThanOrEqual(3);
+    }
+    digitar('#catalogo-3d-busca', 'Rohan');
+    expect(visiveis('.lista-3d', 'id').sort()).toEqual(['abismo-de-helm', 'edoras']);
+    expect(document.querySelectorAll('#painel [data-grupo]:not([hidden])')).toHaveLength(1);
+    digitar('#catalogo-3d-busca', 'aman');
+    expect(visiveis('.lista-3d', 'id')).toEqual(expect.arrayContaining(['avallone', 'tirion', 'valmar', 'alqualonde']));
+    digitar('#catalogo-3d-busca', 'xyzzy');
+    expect(el('#catalogo-3d-contagem').textContent).toBe('Nenhuma criação encontrada');
+    digitar('#catalogo-3d-busca', '');
+    expect(visiveis('.lista-3d', 'id')).toHaveLength(total);
+  });
+
+  it('filtra as fotografias, oferece as de outras épocas e preserva a busca ao voltar da foto', () => {
+    app.definirTempo(tempo.cursor('TE:3018'));
+    ui.executar('fotografias', {});
+    digitar('#fotos-busca', 'cidade oculta');
+    expect(el('#fotos-contagem').textContent).toBe('Nenhuma foto encontrada');
+    el('[data-fotos-todas]').click();
+    expect(el<HTMLInputElement>('#fotos-todas').checked).toBe(true);
+    expect(el<HTMLInputElement>('#fotos-busca').value).toBe('cidade oculta');
+    expect(visiveis('#fotos-tela', 'id')).toEqual(['gondolin-pe400', 'gondolin-pe510']);
+    expect(document.querySelectorAll('#fotos-tela [data-grupo]:not([hidden])')).toHaveLength(1);
+    expect(el('[data-fotos-todas]').hidden).toBe(true);
+    el('#fotos-tela [data-id="gondolin-pe510"]').click();
+    el('#fotos-tela [data-acao="fotografias"]').click();
+    expect(el('#fotos-contagem').textContent).toBe('2 fotos');
+    el('[data-fechar-fotos]').click();
+    ui.executar('fotografias', {});
+    expect(el<HTMLInputElement>('#fotos-busca').value).toBe('');
+  });
+});
+
+describe('fotos e 3D na busca principal', () => {
+  const botoes = (q: string, tipo: string, nome: string) => {
+    const campo = el<HTMLInputElement>('#busca-campo');
+    campo.value = q;
+    campo.dispatchEvent(new Event('input'));
+    const item = [...document.querySelectorAll<HTMLElement>('#busca-res .resultado')]
+      .find((r) => r.querySelector('.r-tipo')!.textContent === tipo && r.querySelector('strong')!.textContent === nome)!;
+    const achar = (rotulo: string) => [...item.querySelectorAll<HTMLButtonElement>('.destino')].find((b) => b.textContent === rotulo);
+    return { fotos: achar('Ver fotos'), tresD: achar('3D') };
+  };
+  beforeEach(() => {
+    Object.assign(app, { definirCamada: vi.fn(), definirCorte: vi.fn(), ladoAtual: vi.fn(), retanguloDe: () => ({ width: 1200, height: 800 }) });
+  });
+
+  it('abre direto a única foto e a visita do lugar', () => {
+    const { fotos, tresD } = botoes('Minas Tirith', 'Lugar', 'Minas Anor');
+    fotos!.click();
+    expect(el<HTMLImageElement>('#fotos-tela figure img').src).toContain('minas-anor-te3018');
+    el('[data-fechar-fotos]').click();
+    expect(tresD!.dataset.acao).toBe('minas-tirith-3d');
+    botoes('Valfenda', 'Lugar', 'Imladris').tresD!.click();
+    expect(app.voar).toHaveBeenCalledWith(NOVAS_VISITAS.find(({ id }) => id === 'imladris')!.vista);
+  });
+
+  it('com vários itens, abre as listas filtradas pelo lugar ou reino', () => {
+    botoes('Isengard', 'Lugar', 'Isengard').fotos!.click();
+    expect(el<HTMLInputElement>('#fotos-busca').value).toBe('Isengard');
+    expect(el('#fotos-contagem').textContent).toBe('3 fotos');
+    el('[data-fechar-fotos]').click();
+    botoes('Rohan', 'Reino', 'Rohan').tresD!.click();
+    expect(el('#painel h2').textContent).toBe('Criações em 3D');
+    expect(el<HTMLInputElement>('#catalogo-3d-busca').value).toBe('Rohan');
+    expect(el('#catalogo-3d-contagem').textContent).toBe('2 criações');
+    el('.topo-acoes [data-acao="catalogo-3d"]').click();
+    expect(el<HTMLInputElement>('#catalogo-3d-busca').value).toBe('');
+  });
+
+  it('só oferece o que existe', () => {
+    expect(botoes('Formenos', 'Lugar', 'Formenos')).toEqual({ fotos: undefined, tresD: undefined });
+    expect(botoes('Rauros', 'Lugar', 'Rauros').tresD).toBeDefined();
+    expect(botoes('Belegost', 'Lugar', 'Belegost').tresD).toBeUndefined();
+    expect(botoes('Tumladen', 'Lugar', 'Tumladen').fotos).toBeUndefined();
+  });
+
+  it('todo filtro aberto pela busca mostra ao menos as fotos e visitas do lugar ou reino', () => {
+    for (const { nome, tipo } of [...lugares.map(({ nome }) => ({ nome, tipo: 'Lugar' })), ...reinos.map(({ nome }) => ({ nome, tipo: 'Reino' }))]) {
+      const { fotos, tresD } = botoes(nome, tipo, nome);
+      if (fotos?.dataset.filtro) {
+        fotos.click();
+        expect(parseInt(el('#fotos-contagem').textContent!), nome).toBeGreaterThan(1);
+        el('[data-fechar-fotos]').click();
+      }
+      if (tresD?.dataset.filtro) {
+        botoes(nome, tipo, nome).tresD!.click();
+        expect(parseInt(el('#catalogo-3d-contagem').textContent!), nome).toBeGreaterThan(1);
+      }
+    }
   });
 });
 

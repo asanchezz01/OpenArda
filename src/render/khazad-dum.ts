@@ -13,6 +13,7 @@ const pedra = material(0x65666a, { map: rocha.map, bumpMap: rocha.bumpMap, bumpS
 const moldura = material(0x94908a, { map: rocha.map });
 const sombra = new THREE.MeshBasicMaterial({ color: 0x151a22 });
 const laje = [0x626464, 0x6c6d6a, 0x74736c, 0x7c7b73].map((cor) => material(cor, { map: rocha.map, roughness: 0.56 }));
+const luzDoDia = material(0x9a988c, { map: rocha.map, roughness: 0.56 });
 const veio = [0x4c565b, 0x566268, 0x64696a, 0x757770].map((cor) => material(cor, { map: rocha.map, roughness: 0.96, flatShading: true }));
 const cristal = material(0xffdb9a, { emissive: 0xe5a34d, emissiveIntensity: 0.9 });
 const luzColonia = material(0xffa949, { emissive: 0xf17d2e, emissiveIntensity: 0.85 });
@@ -360,7 +361,8 @@ export function criarKhazadDum(fase: string): THREE.Group {
     bloco(rocha, 0.696, salaoY, 0.13, 0.181, h - 0.005);
     bloco(laje[2], 0.696, salaoY, 0.13, 0.179, 0.005, h - 0.005);
     for (const y of [salaoY - 0.074, salaoY + 0.074]) {
-      bloco(polida, 0.699, y, 0.123, 0.024, 0.103, h);
+      // a parede sul fica cortada rente ao chão para mostrar o salão; a do norte tem as janelas altas
+      if (y < salaoY) bloco(polida, 0.699, y, 0.123, 0.024, 0.008, h);
       for (const x of [0.643, 0.704, 0.753]) {
         bloco(pedra, x, y, 0.026, 0.031, 0.115, h);
         bloco(moldura, x, y, 0.032, 0.04, 0.009, h + 0.091);
@@ -381,6 +383,27 @@ export function criarKhazadDum(fase: string): THREE.Group {
     for (let i = 0; i < 34; i++) {
       const x = 0.765 + rand() * 0.103, y = salaoY + (rand() - 0.5) * 0.298;
       if (Math.abs(y - salaoY) > 0.079) peca(copa, veio[i % 4], x, y, 0.036 + rand() * 0.058, 0.021 + rand() * 0.031, 0.026, 0.016 + rand() * 0.024, rand() * 5);
+    }
+  });
+
+  setor('Janelas do Primeiro Salão', 263, (o) => {
+    const { bloco, peca, rand } = o;
+    const h = pisoBaixo + 0.028, norte = salaoY + 0.074;
+    for (let i = 0; i < 4; i++) {
+      const x = 0.6532 + i * 0.0305;
+      bloco(alvenaria, x, norte, 0.0305, 0.022, 0.03, h);
+      o.arco(alvenaria, x, norte, h + 0.03, 0.0305, 0.022, 0.092);
+      bloco(moldura, x, norte - 0.0118, 0.0305, 0.0035, 0.004, h + 0.029);
+    }
+    bloco(moldura, 0.699, norte, 0.126, 0.028, 0.007, h + 0.122);
+    // lajes do piso, com a luz do dia em faixas sob as janelas
+    for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) {
+      const x = 0.6425 + i * 0.0103, y = salaoY + (j - 5.5) * 0.0108, faixa = ((x - 0.6532 + (norte - y) * 0.42) / 0.0305) % 1;
+      bloco(faixa < 0.52 && j > 2 ? luzDoDia : laje[Math.floor(rand() * 3)], x, y, 0.0099, 0.0104, 0.0012 + rand() * 0.0006, h);
+    }
+    if (!ativo) for (let i = 0; i < 26; i++) {
+      const x = 0.645 + rand() * 0.115, y = salaoY + (rand() < 0.7 ? 0.052 : -0.056) + (rand() - 0.5) * 0.02, s = 0.002 + rand() * 0.005;
+      peca(copa, veio[i % 4], x, y, h + s * 0.6, s, s * 0.8, s * 0.7, rand() * 6);
     }
   });
   return raiz;

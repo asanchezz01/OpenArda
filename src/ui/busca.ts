@@ -4,7 +4,9 @@
 // própria (Glaurung, Smaug, Ungoliant…) levam às fichas que os mencionam.
 
 import type { App } from '../app';
-import { lugares, reinos, eventos, tempo, statusLugar, reinoAtivo, textoPeriodo } from '../core/data';
+import { lugares, lugarPorId, reinos, eventos, tempo, statusLugar, reinoAtivo, textoPeriodo } from '../core/data';
+import { fotos } from '../core/fotografias';
+import type { Lugar } from '../core/types';
 import { esc, norm } from './util';
 import { primeiroMomento, ultimoMomento } from './fichas';
 import { pessoas, pessoaPorId, NOME_POVO } from '../core/linhagens';
@@ -36,6 +38,17 @@ export interface Destino {
   acao: string;
   dados: Record<string, string>;
   primario?: boolean;
+  descricao?: string; // nome acessível, quando o rótulo sozinho não diz o destino
+}
+
+type Alvo = Pick<Destino, 'acao' | 'dados'>;
+
+export interface Visita3d {
+  id: string;
+  nome: string;
+  acao: string;
+  corte: string;
+  lugar: Lugar;
 }
 
 function rotuloMomento(t: number) {
@@ -83,6 +96,7 @@ export class Busca {
   private app: App;
   private tocandoLista = false;
   private ultimoPonteiro = 'mouse';
+  visitas3d: Visita3d[] = [];
   aoAcao?: (acao: string, dados: Record<string, string>) => void;
 
   constructor(app: App, campo: HTMLInputElement, lista: HTMLElement) {
@@ -207,6 +221,23 @@ export class Busca {
     return res.slice(0, 8).map((r) => r.m);
   }
 
+  /** "Ver fotos" e "3D": com um só item, abre direto; com vários, abre a lista filtrada pelo nome. */
+  private midias(nome: string, pertence: (lugar: Lugar) => boolean): Destino[] {
+    const suasFotos = fotos.filter((f) => pertence(lugarPorId.get(f.lugar)!));
+    const visitas = this.visitas3d.filter((v) => pertence(v.lugar));
+    const out: Destino[] = [];
+    if (suasFotos.length) {
+      const destino: Alvo = suasFotos.length === 1 ? { acao: 'foto', dados: { id: suasFotos[0].id } } : { acao: 'fotografias', dados: { filtro: nome } };
+      out.push({ rotulo: 'Ver fotos', descricao: `Ver fotos: ${nome}`, ...destino });
+    }
+    if (visitas.length) {
+      const [{ acao, id, corte }] = visitas;
+      const destino: Alvo = visitas.length === 1 ? { acao, dados: { id, ...(corte ? { corte } : {}) } } : { acao: 'catalogo-3d', dados: { filtro: nome } };
+      out.push({ rotulo: '3D', descricao: `Ver em 3D: ${nome}`, ...destino });
+    }
+    return out;
+  }
+
   private render() {
     const q = this.campo.value;
     const sugerindo = !q.trim();
@@ -235,12 +266,12 @@ export class Busca {
         if (it.tipo === 'lugar') {
           const l = lugares.find((x) => x.id === it.id)!;
           const [st] = statusLugar(l, t);
-          destinos = destinosLugar(this.app, it.id);
+          destinos = [...destinosLugar(this.app, it.id), ...this.midias(l.nome, (x) => x.id === l.id)];
           const est = { futuro: 'ainda não existe nesta época', submerso: 'submerso nesta época', removido: 'retirado do mundo nesta época', ausente: 'não existe nesta época', destruido: 'destruído nesta época', ruina: 'em ruínas nesta época' }[st as string];
           extra = `${esc(textoPeriodo(l.de, l.ate))}${est ? ` · <em>${esc(est)}</em>` : ''}`;
         } else if (it.tipo === 'reino') {
           const r = reinos.find((x) => x.id === it.id)!;
-          destinos = destinosReino(this.app, it.id);
+          destinos = [...destinosReino(this.app, it.id), ...this.midias(r.nome, (x) => x.reino === r.id)];
           extra = esc(r.periodo_texto);
         } else if (it.tipo === 'pessoa') {
           const p = pessoaPorId.get(it.id)!;
@@ -255,7 +286,7 @@ export class Busca {
           <div class="r-cab"><span class="r-tipo">${NOME_TIPO_BUSCA[it.tipo]}</span><strong>${esc(it.nome)}</strong></div>
           <div class="r-extra">${extra}</div>${fraseDe.has(it) ? `<p class="r-mencao">${esc(fraseDe.get(it)!)}</p>` : ''}
           <div class="r-destinos">${destinos
-            .map((d) => `<button type="button" class="destino${d.primario ? ' primario' : ''}" data-acao="${d.acao}" ${Object.entries(d.dados).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ')}>${esc(d.rotulo)}</button>`)
+            .map((d) => `<button type="button" class="destino${d.primario ? ' primario' : ''}" data-acao="${d.acao}"${d.descricao ? ` aria-label="${esc(d.descricao)}"` : ''} ${Object.entries(d.dados).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ')}>${esc(d.rotulo)}</button>`)
             .join('')}</div>
         </div>`;
       })

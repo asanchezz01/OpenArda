@@ -248,6 +248,7 @@ O desenho de Tolkien orienta a parede rochosa da entrada oeste. Ted Nasmith ofer
 | Remodelados desde o início | Barad-dûr, Minas Ithil/Morgul, Carn Dûm, Angband, Annúminas, Fornost, Ost-in-Edhil, Osgiliath, Tirion, Valmar, Mithlond, Tol Uinen, Grande Armada, Erebor, Salões de Thranduil, corte de Nargothrond, Abismo de Helm, Caras Galadhon, Orfalch Echor, Rammas Echor, Meneltarma, Minas Tirith, Edoras | `fortalezas.py`, `cidades.py`, `ermos.py`, `reinos.py` |
 | Obras próprias | Imladris e Argonath | `imladris.py`, `argonath.py`, `escultura.py` |
 | Acrescentados em 23 de dezembro de 2026 | Vila dos Hobbits, Isengard, Bri, Esgaroth, Valle, Amon Sûl, Dol Guldur, Dol Amroth, Alqualondë, Pelargir, Vinyamar, Morannon, Himring, Tol Sirion | `povoados.py` |
+| Paisagens das fotografias, em 23 de dezembro de 2026 | As 30 da seção [Paisagens das fotografias](#paisagens-das-fotografias) | `natureza.py`, `natureza_terceira.py` |
 | Refeitos peça a peça sobre a planta existente | Gondolin, Armenelos, Rómenna, Menegroth, Nargothrond, Khazad-dûm, Andúnië, Avallónë, Eldalondë, Nindamos, Emerië, Hyarastorni, Noirinan | `enriquecer.py` |
 
 No topo do Meneltarma só a estrada foi refeita. O santuário ficava a céu aberto e nunca teve construção.
@@ -259,6 +260,25 @@ No topo do Meneltarma só a estrada foi refeita. O santuário ficava a céu aber
 **Imladris.** `imladris.py` modela o vale inteiro: o promontório sobre o Bruinen, os penhascos, três cascatas, a descida em curvas até a ponte sem parapeito, a casa em alas, o alpendre leste, o pátio do Conselho e os pavilhões. O leito do rio é copiado do aplicativo (`RIO`). Se o Bruinen mudar em `data/terreno.json`, atualize essa lista e monte o modelo de novo. A planta da casa é interpretação.
 
 A câmera chega a 300 m do alvo (antes, 1,2 km), e os pontos de visita aceitam distância (`d`) e altura do alvo (`alto`) próprias.
+
+### Paisagens das fotografias
+
+Trinta lugares tinham fotografia, mas nenhuma maquete. Quase todos são paisagens, e o modelo é o próprio chão, com rochas, água, árvores e algumas construções.
+
+| Região | Lugares |
+| --- | --- |
+| Aman e o Norte | Ezellohar (com e sem as Árvores), Taniquetil, Pelóri, Helcaraxë |
+| Beleriand | Doriath, Nan Elmoth, Brethil, Cabed-en-Aras, Ossiriand, Hithlum, Dorthonion, Ard-galen/Anfauglith, Brithombar, Portos do Sirion, Ered Luin |
+| Mar, Númenor e Leste | A Queda de Númenor (só em 3319 S.E.), Belegaer, Mar de Rhûn, Cuiviénen |
+| Terceira Era | Emyn Beraid, Hithaeglir (Caradhras), Fangorn, Floresta das Trevas, Anduin, Campos de Lis, Rauros, Ered Nimrais (os faróis), Orodruin, Mordor (Gorgoroth), Dagorlad |
+
+A classe `Chao`, em `natureza.py`, parte da altura do relevo do atlas e volta a ela na borda, por transparência. O terreno do aplicativo não é cortado sob a maquete: o chão modelado precisa ficar acima dele. Enquanto o relevo fino não carrega, o terreno ainda pode encobrir parte da cena.
+
+O marcador de algumas regiões não caía sobre o que a foto mostra: o do Anduin ficava longe do rio, e o de Belegaer, no meio do oceano. Nesses casos, `em`, em `src/core/visitas.ts`, põe a cena no ponto certo. `mira` desloca o ponto para onde a câmera olha, e `periodos` define as fases que não seguem as do lugar.
+
+A cor das plantas (`tom`) é a cor final desejada. `montar.py` a converte, porque o aplicativo multiplica a textura da árvore por ela. Para conferir uma cena com o relevo exagerado como no mapa, use `--exagero 2.5` junto com `--previa`.
+
+São interpretações do atlas as escalas, reduzidas para tudo caber numa vista, as distâncias entre os faróis e a costa escolhida para Belegaer. A ficha de cada lugar traz a ressalva.
 
 ### Gerar de novo
 

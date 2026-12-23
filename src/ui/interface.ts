@@ -3,16 +3,19 @@
 import type { App } from '../app';
 import type { Evento, Vista } from '../core/types';
 import { contornoTerritorio, eras, jornadas, lugarPorId, reinoPorId, tempo } from '../core/data';
-import { Busca } from './busca';
+import { Busca, type Visita3d } from './busca';
 import { LinhaTempo } from './linha';
 import { fichaAqui, fichaEvento, fichaFonte, fichaFontes, fichaLugar, fichaMarco, fichaReino } from './fichas';
 import { fichaLinhagem, fichaPersonagens, fichaSenhorios, fichaValar, filtrarPersonagens, htmlArvoreTela, htmlRetrato } from './linhagens';
-import { htmlPainelFotos, htmlVisualizador } from './fotografias';
+import { filtrarFotos, htmlPainelFotos, htmlVisualizador } from './fotografias';
 import { htmlEpocasDoLugar, montarListaLugares } from './lugares';
+import { campoNomes, chaveNomes, filtrarPorNome, nomesDoLugar } from './nomes';
 import { esc, guardar, h, ler, listaFontes, miniatura } from './util';
 import { lerLink, montarLink } from './url';
 import { regimeDe } from '../render/lighting';
 import { faseArmenelos, faseEdoras, faseGondolin, faseMenegroth, faseMinasTirith, faseNargothrond, VISTA_NARGOTHROND, faseRomenna, VISTA_ARMENELOS, VISTA_MENEGROTH, VISTA_EDORAS, VISTA_GONDOLIN, VISTA_MINAS_TIRITH, VISTA_ROMENNA, VISTA_TUMLADEN } from '../core/detalhes';
+import { fotos, type Foto } from '../core/fotografias';
+import { visitaDaFoto } from '../core/fotos3d';
 import { GRUPOS_3D, NOVAS_VISITAS, PONTOS_GONDOLIN, PORTOES_ECHOR } from '../core/visitas';
 
 const VISITAS_3D: Record<string, { nome: string; fase: (t: number) => string | null; vista: Vista; padrao: string; aviso: string }> = {
@@ -26,17 +29,26 @@ const VISITAS_3D: Record<string, { nome: string; fase: (t: number) => string | n
   'minas-tirith-3d': { nome: 'Minas Tirith', fase: faseMinasTirith, vista: VISTA_MINAS_TIRITH, padrao: 'TE:3018', aviso: 'Minas Tirith em 3D · Reconstrução artística. Os sete níveis seguem a descrição; a linha do tempo mostra a Árvore Branca ausente, viva ou morta.' },
 };
 
-const CATALOGO_3D = [
+const CATALOGO_3D: Visita3d[] = [
   ...Object.entries(VISITAS_3D).map(([acao, { nome }]) => ({
     id: acao.slice(0, -3), nome, acao,
     corte: acao === 'menegroth-3d' ? 'aberto' : acao === 'nargothrond-3d' ? 'fechado' : '',
+    lugar: lugarPorId.get(acao === 'minas-tirith-3d' ? 'minas-anor' : acao.slice(0, -3))!,
   })),
-  ...NOVAS_VISITAS.map(({ id, lugar }) => ({ id, nome: lugar.nome, acao: 'visitar-3d', corte: '' })),
+  ...NOVAS_VISITAS.map(({ id, lugar }) => ({ id, nome: lugar.nome, acao: 'visitar-3d', corte: '', lugar })),
 ];
-const dadosVisita = ({ id, acao, corte }: typeof CATALOGO_3D[number]) =>
+const dadosVisita = ({ id, acao, corte }: Visita3d) =>
   `data-acao="${acao}" data-id="${id}"${corte ? ` data-corte="${corte}"` : ''}`;
 
-const GRUPOS_CATALOGO = GRUPOS_3D.map(({ nome, ids }) => ({ nome, visitas: ids.map((id) => CATALOGO_3D.find((v) => v.id === id)!).filter(Boolean) }));
+/** Atributos do botão que leva da foto à maquete; o tempo da foto vai em data-t. */
+const dadosDaFoto = (f: Foto): string => {
+  const { id, ponto, corte } = visitaDaFoto(f), visita = CATALOGO_3D.find((v) => v.id === id);
+  if (!visita) return '';
+  const i = ponto ? NOVAS_VISITAS.find((v) => v.id === id)?.pontos?.findIndex((p) => p.nome === ponto) ?? -1 : -1;
+  return `${dadosVisita({ ...visita, corte: corte ?? visita.corte })} data-foto="${f.id}"${i >= 0 ? ` data-ponto="${i}"` : ''}`;
+};
+
+const GRUPOS_CATALOGO = GRUPOS_3D.map(({ nome, regiao, ids }) => ({ nome, regiao, visitas: ids.map((id) => CATALOGO_3D.find((v) => v.id === id)!).filter(Boolean) }));
 
 export class Interface {
   private app: App;
@@ -61,9 +73,11 @@ export class Interface {
   private lugaresTela!: HTMLDialogElement;
   private epocaMapa!: HTMLDialogElement;
   private filtroPersonagens = '';
+  private filtro3d = '';
   /** '' fechado; 'painel' na grade; ou o id da foto aberta no visualizador. */
   private fotosAberto = '';
   private fotosTodas = false;
+  private fotosFiltro = '';
   private fotosFocoAntes: HTMLElement | null = null;
   private conteudoAtual = '';
   private historicoPainel: { sel: string; scroll: number; titulo: string }[] = [];
@@ -215,6 +229,7 @@ export class Interface {
       visibilidade.observe(el, { attributes: true, attributeFilter: ['hidden', 'open'] });
     }
     atividade();
+    this.busca.visitas3d = CATALOGO_3D;
     this.busca.aoAcao = (acao, dados) => this.executar(acao, dados);
     this.linha.aoEscolherEra = (id) => this.escolherEra(id);
     this.linha.aoComparar = () => this.alternarComparar();
@@ -249,6 +264,12 @@ export class Interface {
         this.fecharFotos();
         return;
       }
+      if (alvo.closest('[data-fotos-todas]')) {
+        this.fotosTodas = true;
+        this.abrirFotos('painel');
+        this.fotosTela.querySelector<HTMLElement>('#fotos-todas')!.focus({ preventScroll: true });
+        return;
+      }
       // As ações de tempo e fontes fecham as fotos antes de abrir a próxima vista.
       const acao = alvo.closest<HTMLElement>('[data-acao]')?.dataset.acao;
       if (acao === 'sel' || acao === 'tempo' || acao === 'fonte') this.fecharFotos();
@@ -257,6 +278,12 @@ export class Interface {
       if ((e.target as HTMLElement).id !== 'fotos-todas') return;
       this.fotosTodas = (e.target as HTMLInputElement).checked;
       this.abrirFotos('painel');
+    });
+    this.fotosTela.addEventListener('input', (e) => {
+      const el = e.target as HTMLInputElement;
+      if (el.id !== 'fotos-busca') return;
+      this.fotosFiltro = el.value;
+      filtrarFotos(this.fotosTela, this.fotosFiltro);
     });
     this.arvoreTela.addEventListener('click', (e) => {
       const alvo = e.target as HTMLElement;
@@ -278,9 +305,13 @@ export class Interface {
     });
     this.conteudo.addEventListener('input', (e) => {
       const el = e.target as HTMLInputElement;
-      if (el.id !== 'personagens-busca') return;
-      this.filtroPersonagens = el.value;
-      filtrarPersonagens(this.conteudo, this.filtroPersonagens);
+      if (el.id === 'personagens-busca') {
+        this.filtroPersonagens = el.value;
+        filtrarPersonagens(this.conteudo, this.filtroPersonagens);
+      } else if (el.id === 'catalogo-3d-busca') {
+        this.filtro3d = el.value;
+        this.filtrarCatalogo3d();
+      }
     });
     // folha inferior arrastável no celular
     const alca = this.painel.querySelector('.alca') as HTMLElement;
@@ -542,6 +573,7 @@ export class Interface {
     const focoFicha = manterScroll && foco && this.conteudo.contains(foco) ? { id: foco.id, tag: foco.tagName, texto: foco.textContent, dados: JSON.stringify(foco.dataset) } : null;
     this.conteudo.innerHTML = html;
     if (tipo === 'personagens') filtrarPersonagens(this.conteudo, this.filtroPersonagens);
+    if (tipo === 'catalogo-3d') this.filtrarCatalogo3d();
     const titulo = this.conteudo.querySelector('h2');
     this.painel.setAttribute('aria-label', titulo?.textContent ?? 'Ficha');
     const voltar = this.painel.querySelector<HTMLButtonElement>('[data-acao="voltar-ficha"]')!;
@@ -576,6 +608,7 @@ export class Interface {
     this.painel.classList.remove('expandido', 'largo');
     document.body.classList.remove('painel-aberto', 'painel-largo');
     this.conteudoAtual = '';
+    this.filtro3d = '';
     this.historicoPainel = [];
     this.painel.querySelector('.alca')!.setAttribute('aria-expanded', 'false');
     this.painel.querySelector('.alca')!.setAttribute('aria-label', 'Expandir ficha');
@@ -609,6 +642,7 @@ export class Interface {
           ? { ...nova, nome: nova.lugar.nome, aviso: `${nova.lugar.nome} em 3D · Reconstrução artística.` }
           : VISITAS_3D[acao];
         if (!v) break;
+        if (d.foto) this.fecharFotos(); // o mapa e os avisos ficam atrás da tela da foto
         if (a.travado) {
           this.aviso(`Enquadramento fixo: destrave para visitar ${v.nome} em 3D.`);
           break;
@@ -623,18 +657,22 @@ export class Interface {
         const portao = nova?.id === 'orfalch-echor' ? PORTOES_ECHOR[Number(d.ponto)] : undefined;
         const ponto = acao === 'gondolin-3d' ? PONTOS_GONDOLIN[Number(d.ponto)] : undefined;
         const enquadramento = nova?.pontos?.[Number(d.ponto)];
+        const quando = tNum(d.t);
+        if (quando != null) a.definirTempo(quando);
         const fase = v.fase(a.t);
         if (!fase || (fase === 'seis' && portao?.nome === 'Aço')) a.definirTempo(tempo.cursor(v.padrao));
         this.fecharInicio();
         this.alternarMenu(false);
         this.fecharPainel();
         const viewport = a.retanguloDe(a.ladoAtual());
-        const vista = d.corte === 'aberto' && acao === 'nargothrond-3d' ? { ...v.vista, d: 1.7, rumo: 350, inclinacao: 54 }
+        const foto = d.foto ? fotos.find((f) => f.id === d.foto) : undefined, quadro = foto && visitaDaFoto(foto).quadro;
+        const vista = quadro ? { ...quadro, x: v.vista.x + quadro.dx, y: v.vista.y + quadro.dy }
+          : d.corte === 'aberto' && acao === 'nargothrond-3d' ? { ...v.vista, d: 1.7, rumo: 350, inclinacao: 54 }
           : portao ? { ...v.vista, x: portao.em[0], y: portao.em[1], rumo: portao.rumo, d: 1.2 }
           : enquadramento ? { x: v.vista.x + enquadramento.dx, y: v.vista.y + enquadramento.dy, rumo: enquadramento.rumo, inclinacao: enquadramento.inclinacao, d: enquadramento.d ?? 1.2, alto: enquadramento.alto ?? 0 }
           : ponto ? { ...v.vista, x: v.vista.x + ponto.dx, y: v.vista.y + ponto.dy, d: ponto.d } : v.vista;
         const aspecto = Math.min(1, viewport.width / viewport.height);
-        const aspectoMinimo = enquadramento || acao === 'tumladen-3d' ? 0.8 : nova?.id === 'avallone' ? 0.7 : nova?.id === 'khazad-dum' ? 0.59 : 0;
+        const aspectoMinimo = quadro || enquadramento || acao === 'tumladen-3d' ? 0.8 : nova?.id === 'avallone' ? 0.7 : nova?.id === 'khazad-dum' ? 0.59 : 0;
         a.voar({ ...vista, d: vista.d / Math.max(aspecto, aspectoMinimo) });
         a.renderer.domElement.focus({ preventScroll: true });
         this.aviso(ponto?.nota ?? (enquadramento ? `${v.nome} em 3D · ${enquadramento.nome}` : d.corte ? `${v.nome} em 3D · ${d.corte === 'aberto' ? 'Salões em corte' : 'Vista exterior'}.` : v.aviso), 7000);
@@ -748,6 +786,7 @@ export class Interface {
         this.abrirJornadas();
         break;
       case 'catalogo-3d':
+        this.filtro3d = d.filtro ?? '';
         this.abrir('catalogo-3d');
         break;
       case 'eras':
@@ -762,6 +801,11 @@ export class Interface {
         this.lugaresTela.showModal();
         break;
       case 'fotografias':
+        // vindo da busca, mostra as fotos do lugar em todas as épocas
+        if (d.filtro) {
+          this.fotosFiltro = d.filtro;
+          this.fotosTodas = true;
+        }
         this.abrirFotos('painel');
         break;
       case 'foto':
@@ -869,12 +913,19 @@ export class Interface {
   }
 
   private htmlCatalogo3d(): string {
-    const item = (v: typeof CATALOGO_3D[number]) => `<li><a href="#3d=${v.id}" ${dadosVisita(v)}>
+    const item = (v: Visita3d, regiao = '') => `<li data-nomes="${esc(chaveNomes([v.nome, regiao, ...nomesDoLugar(v.lugar)]))}"><a href="#3d=${v.id}" ${dadosVisita(v)}>
       ${v.id === 'avallone' ? `<img src="${esc(miniatura('fotografias/avallone-aa.webp'))}" alt="" width="384" height="256">` : ''}
       <span><strong>${esc(v.nome)}</strong><small>Ver no mapa <span aria-hidden="true">↗</span></small></span>
     </a></li>`;
     return `<header class="ficha-cab"><h2>Criações em 3D</h2></header>
-    ${GRUPOS_CATALOGO.map((g) => `<section class="bloco"><h3>${esc(g.nome)}</h3><ul class="lista-3d">${g.visitas.map(item).join('')}</ul></section>`).join('')}`;
+    ${campoNomes('catalogo-3d-busca', this.filtro3d)}
+    <p class="nota" id="catalogo-3d-contagem" role="status"></p>
+    ${GRUPOS_CATALOGO.map((g) => `<section class="bloco" data-grupo><h3>${esc(g.nome)}</h3><ul class="lista-3d">${g.visitas.map((v) => item(v, g.regiao)).join('')}</ul></section>`).join('')}`;
+  }
+
+  private filtrarCatalogo3d() {
+    const total = filtrarPorNome(this.conteudo, this.filtro3d);
+    this.conteudo.querySelector('#catalogo-3d-contagem')!.textContent = total === 0 ? 'Nenhuma criação encontrada' : `${total} ${total === 1 ? 'criação' : 'criações'}`;
   }
 
   // ---------- árvore em tela cheia ----------
@@ -902,7 +953,7 @@ export class Interface {
 
   // ---------- fotografias em tela cheia ----------
   private abrirFotos(alvo: string) {
-    const html = alvo === 'painel' ? htmlPainelFotos(this.app, this.fotosTodas) : htmlVisualizador(this.app, alvo);
+    const html = alvo === 'painel' ? htmlPainelFotos(this.app, this.fotosTodas, this.fotosFiltro) : htmlVisualizador(this.app, alvo, dadosDaFoto);
     if (!html) return;
     if (this.fotosTela.hidden) {
       const foco = document.activeElement as HTMLElement | null;
@@ -914,6 +965,7 @@ export class Interface {
     this.alternarMenu(false);
     this.fotosAberto = alvo;
     this.fotosTela.innerHTML = html;
+    if (alvo === 'painel') filtrarFotos(this.fotosTela, this.fotosFiltro);
     this.fotosTela.hidden = false;
     if (!this.fotosTela.open) this.fotosTela.showModal();
     if (this.app.tocando) this.linha.alternarPlay();
@@ -928,6 +980,7 @@ export class Interface {
     this.fotosTela.hidden = true;
     this.fotosTela.innerHTML = '';
     this.fotosAberto = '';
+    this.fotosFiltro = '';
     const voltar = this.fotosFocoAntes;
     this.fotosFocoAntes = null;
     if (voltar && document.contains(voltar)) voltar.focus({ preventScroll: true });

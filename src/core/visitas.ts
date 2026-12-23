@@ -6,10 +6,14 @@ interface Destino3d {
   padrao: string;
   vista: [distancia: number, rumo: number, inclinacao: number];
   em?: Pt;
+  /** Ponto para onde a câmera olha, em relação à maquete (km): no pé da montanha, para o cume caber na tela. */
+  mira?: Pt;
   raio?: number;
   agua?: boolean;
   inicio?: TempoRef;
   fases?: Record<string, string>;
+  /** Fase do modelo a partir de cada data, para as paisagens cujo aspecto não segue as fases do lugar; null esconde. */
+  periodos?: [TempoRef, string | null][];
   pontos?: { nome: string; dx: number; dy: number; rumo: number; inclinacao: number; d?: number; alto?: number }[];
   texto: string;
   ressalva: string;
@@ -31,8 +35,12 @@ const destinos: Destino3d[] = [
     texto: 'A mudança de Minas Ithil para Minas Morgul transforma a cidade clara na fortaleza de luz pálida, com a torre e a ponte sobre o vale.',
     ressalva: 'A planta, o desenho do vale e os danos são interpretativos. A luz e a torre de Minas Morgul são descritas no Livro IV, cap. 8.' },
   { id: 'abismo-de-helm', padrao: 'TE:3018', vista: [2.1, 205, 66], raio: 0.5,
-    texto: 'O Forte da Trombeta protege a entrada do desfiladeiro. O Muro de Helm atravessa o vale diante do caminho para Aglarond e sofre uma brecha em 3019 T.E.',
-    ressalva: 'A forma do forte, a data inicial e a escala do desfiladeiro são aproximadas. O forte, a entrada das cavernas, o bueiro e a brecha seguem o Livro III, cap. 7 e 8.' },
+    pontos: [
+      { nome: 'Forte da Trombeta', dx: 0.28, dy: 0.17, rumo: 200, inclinacao: 66, d: 0.8, alto: 0.08 },
+      { nome: 'Aglarond', dx: 0.05, dy: -0.58, rumo: 181, inclinacao: 82, d: 0.4, alto: 0.07 },
+    ],
+    texto: 'O Forte da Trombeta protege a entrada do desfiladeiro. O Muro de Helm atravessa o vale diante do caminho para Aglarond e sofre uma brecha em 3019 T.E. No fundo do desfiladeiro, a gruta se abre com colunas e cortinas minerais em volta de um lago.',
+    ressalva: 'A forma do forte, a data inicial e a escala do desfiladeiro são aproximadas. O forte, as cavernas, o bueiro e a brecha seguem o Livro III, cap. 7 e 8. O tamanho e o desenho da gruta são interpretativos.' },
   { id: 'meneltarma', padrao: 'SE:3000', vista: [29, 310, 63],
     texto: 'A estrada sobe em espiral até o santuário de Eru, uma clareira aberta ao céu no cume.',
     ressalva: 'A estrada em espiral e o cume aberto seguem Contos Inacabados. O percurso exato, a largura da estrada e a altitude são interpretações do atlas.' },
@@ -100,6 +108,7 @@ const destinos: Destino3d[] = [
       { nome: 'Entrada oeste', dx: -0.43, dy: -0.008, rumo: 74, inclinacao: 59 },
       { nome: 'Câmara de Mazarbul', dx: 0.086, dy: 0.278, rumo: 335, inclinacao: 28 },
       { nome: 'Ponte de Durin', dx: 0.53, dy: -0.05, rumo: 358, inclinacao: 54 },
+      { nome: 'Primeiro Salão', dx: 0.706, dy: -0.075, rumo: 52, inclinacao: 66, d: 0.34, alto: 0.09 },
     ],
     texto: 'O corte vai das Portas de Durin e da escadaria ocidental aos Grandes Portões no leste. O Vigésimo Primeiro Salão fica acima do Segundo Salão, de onde a ponte estreita cruza o abismo. Em Mazarbul, a luz entra por um poço oriental e incide sobre o túmulo de Balin. Em 3019 T.E., a ponte aparece desabada.',
     ressalva: 'A travessia e o túmulo seguem A Sociedade do Anel, Livro II, caps. 4 e 5. O corte comprime as distâncias, e a geologia, as proporções e o acabamento da cantaria são reconstruções artísticas.' },
@@ -197,26 +206,129 @@ const destinos: Destino3d[] = [
   { id: 'cinturao-melian', padrao: 'PE:400', vista: [330, 14, 48],
     texto: 'Uma faixa de névoa acompanha a borda do Cinturão até a partida de Melian.',
     ressalva: 'O Silmarillion descreve a barreira de encantamento. A névoa é uma representação artística, assentada no contorno do atlas.' },
+  // ------------------------------------------------ paisagens das fotografias (scripts/blender/natureza.py)
+  { id: 'ezellohar', padrao: 'AA:#aa-silmarils', vista: [1.7, 90, 80],
+    periodos: [['AA:#aa-arvores', 'ativo'], ['AA:#aa-escurecimento', 'ruina'], ['SE:3319', null]],
+    texto: 'Telperion, de prata, e Laurelin, de ouro, crescem no outeiro verde diante das portas ocidentais de Valmar. Depois do Escurecimento restam os troncos mortos.',
+    ressalva: 'A altura das Árvores é desconhecida e foi ampliada. O outeiro, as flores e os poços de Varda seguem o Quenta, cap. 1; a forma dos galhos é interpretação.' },
+  { id: 'taniquetil', padrao: 'AA:#aa-silmarils', vista: [20, 200, 77], mira: [0.5, 1.5],
+    texto: 'Oiolossë, a Sempre Branca, a mais alta montanha de Arda. No cume ficam os salões de Manwë e Varda, com a vista de toda a terra a leste.',
+    ressalva: 'Os textos falam dos salões e da neve perpétua, sem planta. Terraços, cúpulas e torres são interpretações, em tamanho ampliado.' },
+  { id: 'pelori', padrao: 'AA:#aa-silmarils', em: [-3456, -118], vista: [9.5, 270, 81], agua: true,
+    texto: 'A muralha das Pelóri vista do mar, com a Calacirya, a fenda por onde a luz das Duas Árvores alcança a Baía de Eldamar.',
+    ressalva: 'O paredão foi posto na boca da Calacirya, na costa, para reunir o mar e a fenda numa só vista. A altura e a largura da passagem são interpretações.' },
+  { id: 'helcaraxe', padrao: 'AA:#aa-helcaraxe', vista: [2.1, 62, 79],
+    periodos: [['AL:#al-aman', 'ativo'], ['AA:#aa-helcaraxe', 'travessia'], ['PE:1', 'ativo'], ['SE:3319', null]],
+    texto: 'O Gelo Pungente entre Araman e a Terra-média: placas que se quebram, cristas de gelo, canais de água escura e a fila do povo de Fingolfin.',
+    ressalva: 'O desenho do gelo é interpretação. As figuras e os estandartes estão ampliados para aparecer no mapa.' },
+  { id: 'numenor', padrao: 'SE:3319', vista: [4.4, 268, 81], agua: true,
+    periodos: [['SE:3319', 'onda'], ['SE:3320', null]],
+    texto: 'A onda verde, coroada de espuma, no instante em que cai sobre a ilha. A cidade branca ainda está de pé diante do mar, e a montanha lança fogo.',
+    ressalva: 'A Akallabêth descreve a onda e o fogo do Meneltarma. A cidade, a escala e a forma da crista são interpretações; a cena só existe no ano da Queda.' },
+  { id: 'doriath', padrao: 'PE:400', vista: [0.62, 20, 81],
+    texto: 'Faias altas em volta de um riacho claro, com niphredil na relva, nas terras guardadas de Elu Thingol.',
+    ressalva: 'O trecho da mata é escolha do atlas. As faias de Neldoreth e as flores brancas vêm do Quenta; a altura das árvores está ampliada.' },
+  { id: 'nan-elmoth', padrao: 'PE:300', vista: [0.56, 8, 82],
+    texto: 'As árvores mais altas e escuras de Beleriand, onde o sol não entrava. Nas sombras fica a casa de Eöl.',
+    ressalva: 'A casa e o caminho foram inventados a partir do Quenta, cap. 16. A grossura dos troncos está ampliada.' },
+  { id: 'brethil', padrao: 'PE:400', vista: [0.7, 338, 78],
+    texto: 'Bétulas, samambaias e um riacho junto às casas de madeira do povo de Haleth.',
+    ressalva: 'A clareira e as casas são interpretações. A floresta e seus moradores vêm do Quenta, cap. 17.' },
+  { id: 'cabed-en-aras', padrao: 'PE:501', em: [-359.7, -112.72], vista: [0.95, 334, 74],
+    texto: 'A garganta estreita e funda do Teiglin, com água branca entre paredes de rocha. Um cervo a saltou fugindo dos caçadores, e daí veio o nome.',
+    ressalva: 'A profundidade da garganta está ampliada, e a posição exata no Teiglin é aproximada. A cena segue o Narn i Chîn Húrin.' },
+  { id: 'ossiriand', padrao: 'PE:400', vista: [0.95, 88, 78],
+    texto: 'Prados floridos e bosques claros junto a um dos sete rios que descem das Ered Luin, na terra dos Elfos Verdes.',
+    ressalva: 'O trecho do rio e a posição das árvores são interpretações.' },
+  { id: 'hithlum', padrao: 'PE:400', vista: [2.7, 248, 78],
+    texto: 'Lagos frios em sequência, urzes e penedos sob a névoa que deu nome à terra, com as montanhas a oeste.',
+    ressalva: 'Os lagos pequenos e a forma do vale são interpretações. O Mithrim, o grande lago da região, está no mapa mais a leste.' },
+  { id: 'dorthonion', padrao: 'PE:400', em: [-212.5, 18], vista: [2.2, 6, 77],
+    texto: 'O planalto dos pinheiros, com lagos escuros, urzes e penedos nus. Depois da Dagor Bragollach, a mata fica negra e assombrada: Taur-nu-Fuin.',
+    ressalva: 'A posição dos lagos e dos penedos é interpretação. O planalto, os pinheiros e a mudança depois de 455 P.E. vêm do Quenta, caps. 14 e 18.' },
+  { id: 'anfauglith', padrao: 'PE:460', vista: [1.9, 338, 80],
+    periodos: [['AA:#aa-menegroth', 'ativo'], ['PE:455', 'ruina'], ['PE:587', null]],
+    texto: 'Ard-galen, a planície verde, virou Anfauglith, a Poeira Sufocante, quando os rios de fogo de Morgoth a queimaram.',
+    ressalva: 'Tocos, fendas e fumaças são interpretações. O incêndio e o novo nome vêm do Quenta, cap. 18.' },
+  { id: 'brithombar', padrao: 'PE:400', em: [-653, -228.95], vista: [1.5, 196, 70], agua: true,
+    periodos: [['AA:#aa-menegroth', 'ativo'], ['PE:473', 'destruido'], ['PE:587', null]],
+    texto: 'O porto murado dos Falathrim, na foz do Brithon. Morgoth o destruiu em 473 P.E.',
+    ressalva: 'A planta, a torre e o molhe são interpretações. O porto, os muros e o cerco vêm do Quenta, caps. 10 e 20.' },
+  { id: 'portos-sirion', padrao: 'PE:530', em: [-353.4, -442], vista: [0.95, 148, 72], agua: true,
+    texto: 'O refúgio de Elwing e Eärendil: casas de palha entre os juncos da foz, passarelas e navios brancos. Os filhos de Fëanor o destruíram em 538 P.E.',
+    ressalva: 'O traçado das casas e dos cais é interpretação. O Quenta, cap. 24, fala do povo que vivia junto ao mar, nas bocas do Sirion.' },
+  { id: 'ered-luin', padrao: 'PE:400', em: [245, -160], vista: [5.2, 268, 79],
+    texto: 'Um vale verde, com rio e bosques, sob os picos das Montanhas Azuis, onde ficavam Nogrod e Belegost.',
+    ressalva: 'O vale e o rio são interpretações, na encosta leste, perto do passo dos anãos.' },
+  { id: 'emyn-beraid', padrao: 'TE:3018', vista: [1.9, 300, 80], periodos: [['SE:3320', 'ativo']],
+    texto: 'As três Torres Brancas nas colinas a oeste do Condado. Elostirion, a mais alta, guardava a palantír voltada para o mar.',
+    ressalva: 'A arquitetura e a altura das torres são interpretações. Elas aparecem a partir de 3320 S.E., quando Gil-galad as ergueu para Elendil.' },
+  { id: 'hithaeglir', padrao: 'TE:3018', em: [1267, -597], vista: [17, 24, 76], mira: [-0.55, -1.24],
+    texto: 'Caradhras, o Chifre Vermelho, de rocha avermelhada e neve, no meio das Montanhas Nevoentas, com o passo na encosta sul.',
+    ressalva: 'As cristas, a geleira e a forma do pico são interpretações. A cor e a neve seguem o Livro II, cap. 3.' },
+  { id: 'floresta-trevas', padrao: 'TE:3018', vista: [0.5, 84, 82], periodos: [['TE:1050', 'ativo']],
+    texto: 'A trilha dos elfos sob troncos retorcidos, com teias grossas de árvore a árvore.',
+    ressalva: 'O trecho da trilha é escolha do atlas. As teias, a escuridão e o caminho vêm de O Hobbit, cap. 8. A cena existe desde a chegada da sombra, em 1050 T.E.' },
+  { id: 'rio-anduin', padrao: 'TE:3018', em: [1504.5, -518.35], vista: [2.3, 352, 77],
+    texto: 'O Grande Rio largo e manso entre bosques de outono, com ilhotas de areia e junco e pequenos barcos.',
+    ressalva: 'O trecho fica no vale superior do Anduin. As ilhotas e os barcos são interpretações.' },
+  { id: 'campos-de-lis', padrao: 'TE:2', vista: [1.1, 262, 77],
+    texto: 'Íris amarelas, juncos altos e canais lentos perto do encontro do Rio de Lis com o Anduin. Ali Isildur perdeu o Anel e a vida.',
+    ressalva: 'O desenho dos canais é interpretação. O pântano e a morte de Isildur vêm de Contos Inacabados, parte III.' },
+  { id: 'mar-rhun', padrao: 'TE:3018', em: [2378.8, -721], vista: [2.6, 96, 77],
+    texto: 'A margem oeste do mar interior, baixa e coberta de juncos, com ilhotas e árvores esparsas.',
+    ressalva: 'Os textos quase não descrevem este mar. A paisagem é interpretação.' },
+  { id: 'cuivienen', padrao: 'AA:#aa-despertar', em: [4127.3, 1260], vista: [2.7, 96, 78],
+    periodos: [['AL:#al-queda-lampadas', 'ativo'], ['PE:587', null]],
+    texto: 'A enseada do Mar de Helcar onde os elfos despertaram sob as estrelas, entre colinas escuras e pinheiros.',
+    ressalva: 'O Quenta, cap. 3, fala de uma baía ao pé de montanhas, com águas que caem de alturas a leste. O resto é interpretação.' },
+  { id: 'fangorn', padrao: 'TE:3019', vista: [0.52, 300, 81],
+    texto: 'Árvores velhas de raízes à mostra e barbas de líquen, em volta de um riacho que desce entre pedras musgosas.',
+    ressalva: 'O trecho da mata é escolha do atlas. Os líquens, o ar abafado e os troncos seguem o Livro III, cap. 4. Os troncos estão ampliados.' },
+  { id: 'rauros', padrao: 'TE:3019', em: [1599, -1143.4], vista: [2.6, 341, 74],
+    texto: 'O Anduin despenca em Rauros na ponta sul do Nen Hithoel. Atrás ficam o pilar de Tol Brandir e as colinas Amon Hen e Amon Lhaw.',
+    ressalva: 'A altura das quedas e do pilar está ampliada. A ordem das ilhas, das colinas e das cataratas segue o Livro II, cap. 10.' },
+  { id: 'ered-nimrais', padrao: 'TE:3019', em: [1416, -1212], vista: [4.6, 176, 79], periodos: [['TE:2510', 'ativo']],
+    texto: 'Os faróis de Gondor acesos nas colinas ao pé das Montanhas Brancas, no aviso que Gandalf e Pippin viram a caminho de Minas Tirith.',
+    ressalva: 'A posição e a forma dos faróis são interpretações. A cadeia completa não é mais antiga que Rohan, segundo Contos Inacabados.' },
+  { id: 'orodruin', padrao: 'TE:3018', vista: [7, 292, 77], periodos: [['SE:1000', 'ativo']],
+    texto: 'A Montanha da Perdição, com a cratera em brasa, os rios de lava e a estrada de Sauron que sobe em espiral até Sammath Naur.',
+    ressalva: 'O traçado da estrada e das correntes de lava é interpretação. O cone, a cratera e a porta seguem o Livro VI, cap. 3.' },
+  { id: 'mordor', padrao: 'TE:3018', vista: [2.7, 304, 77],
+    periodos: [['SE:1000', 'ativo'], ['TE:2942', 'guerra'], ['TE:3019', 'ativo']],
+    texto: 'O planalto de Gorgoroth, de cinza e poços, cortado por estradas. Nos anos da Guerra do Anel há acampamentos e fogueiras.',
+    ressalva: 'As crateras, as estradas e os acampamentos são interpretações do Livro VI, caps. 2 e 3.' },
+  { id: 'dagorlad', padrao: 'TE:3018', vista: [1.05, 146, 77],
+    texto: 'Os Pântanos Mortos avançaram sobre os túmulos da Batalha de Dagorlad. Luzes pálidas ardem sobre a água parada.',
+    ressalva: 'O desenho das poças é interpretação. As velas dos mortos vêm do Livro IV, cap. 2.' },
+  { id: 'belegaer', padrao: 'TE:3019', em: [226.4, -710.1], vista: [1.55, 318, 75], agua: true, periodos: [['PE:587', 'ativo']],
+    texto: 'O Grande Mar visto das falésias de Harlindon, com um navio branco a caminho do Oeste.',
+    ressalva: 'O marcador do mar fica no meio do oceano. A cena foi posta na costa para mostrar a falésia da fotografia, e é toda interpretação.' },
 ];
 
 export const NOVAS_VISITAS = destinos.map((d) => {
   const lugar = lugarPorId.get(d.id)!;
   const [x, y] = d.em ?? lugar.em;
   const [distancia, rumo, inclinacao] = d.vista;
-  const vista: Vista = { x, y, d: distancia, rumo, inclinacao };
+  const vista: Vista = { x: x + (d.mira?.[0] ?? 0), y: y + (d.mira?.[1] ?? 0), d: distancia, rumo, inclinacao };
   const inicio = tempo.fronteira(d.inicio, -Infinity);
-  return { ...d, lugar, vista, fase: (t: number) => t < inicio ? null : faseVisita(lugar, d.fases, t) };
+  const periodos = d.periodos?.map(([de, fase]) => [tempo.fronteira(de, -Infinity), fase] as const);
+  const fase = periodos
+    ? (t: number) => periodos.reduce<string | null>((atual, [de, f]) => (t >= de ? f : atual), null)
+    : (t: number) => t < inicio ? null : faseVisita(lugar, d.fases, t);
+  return { ...d, lugar, vista, fase };
 });
 
-/** Os sítios em 3D por região, na ordem do menu e do catálogo. */
-export const GRUPOS_3D: { nome: string; ids: string[] }[] = [
-  { nome: 'Aman', ids: ['avallone', 'tirion', 'valmar', 'alqualonde'] },
-  { nome: 'Beleriand', ids: ['gondolin', 'tumladen', 'orfalch-echor', 'menegroth', 'cinturao-melian', 'nargothrond', 'tol-sirion', 'himring', 'vinyamar', 'angband'] },
-  { nome: 'Númenor', ids: ['armenelos', 'meneltarma', 'noirinan', 'romenna', 'tol-uinen', 'andunie', 'eldalonde', 'nindamos', 'emerie', 'hyarastorni', 'grande-armada'] },
-  { nome: 'Eriador e as Montanhas Nevoentas', ids: ['imladris', 'vila-dos-hobbits', 'bri', 'amon-sul', 'annuminas', 'fornost', 'mithlond', 'ost-in-edhil', 'khazad-dum', 'carn-dum'] },
-  { nome: 'Rhovanion', ids: ['caras-galadhon', 'erebor', 'valle', 'esgaroth', 'saloes-thranduil', 'dol-guldur', 'argonath'] },
-  { nome: 'Gondor e Rohan', ids: ['minas-tirith', 'osgiliath', 'rammas-echor', 'minas-ithil', 'pelargir', 'dol-amroth', 'edoras', 'abismo-de-helm', 'isengard'] },
-  { nome: 'Mordor', ids: ['barad-dur', 'morannon'] },
+/** Os sítios em 3D por região, na ordem do menu e do catálogo. A busca do catálogo aceita `regiao`; nos demais grupos, vale o reino de cada lugar. */
+export const GRUPOS_3D: { nome: string; regiao?: string; ids: string[] }[] = [
+  { nome: 'Aman', regiao: 'Aman', ids: ['avallone', 'tirion', 'valmar', 'ezellohar', 'taniquetil', 'pelori', 'alqualonde', 'helcaraxe'] },
+  { nome: 'Beleriand', regiao: 'Beleriand', ids: ['gondolin', 'tumladen', 'orfalch-echor', 'menegroth', 'cinturao-melian', 'nargothrond', 'tol-sirion', 'himring', 'dorthonion', 'hithlum', 'vinyamar', 'brithombar', 'portos-sirion', 'doriath', 'nan-elmoth', 'brethil', 'cabed-en-aras', 'ossiriand', 'ered-luin', 'anfauglith', 'angband'] },
+  { nome: 'Númenor', regiao: 'Númenor', ids: ['armenelos', 'meneltarma', 'noirinan', 'romenna', 'tol-uinen', 'andunie', 'eldalonde', 'nindamos', 'emerie', 'hyarastorni', 'grande-armada', 'numenor'] },
+  { nome: 'Eriador e as Montanhas Nevoentas', regiao: 'Eriador', ids: ['imladris', 'hithaeglir', 'vila-dos-hobbits', 'emyn-beraid', 'bri', 'amon-sul', 'annuminas', 'fornost', 'mithlond', 'ost-in-edhil', 'khazad-dum', 'carn-dum'] },
+  { nome: 'Rhovanion', regiao: 'Rhovanion', ids: ['caras-galadhon', 'erebor', 'valle', 'esgaroth', 'saloes-thranduil', 'dol-guldur', 'floresta-trevas', 'rio-anduin', 'campos-de-lis', 'argonath', 'rauros'] },
+  { nome: 'Gondor e Rohan', ids: ['minas-tirith', 'osgiliath', 'rammas-echor', 'minas-ithil', 'pelargir', 'dol-amroth', 'ered-nimrais', 'edoras', 'abismo-de-helm', 'isengard', 'fangorn'] },
+  { nome: 'Mordor', ids: ['barad-dur', 'orodruin', 'mordor', 'morannon', 'dagorlad'] },
+  { nome: 'O Grande Mar e o Leste', ids: ['belegaer', 'mar-rhun', 'cuivienen'] },
 ];
 
 const trecho = feicaoPorId.get('orfalch-echor')!.pts!;

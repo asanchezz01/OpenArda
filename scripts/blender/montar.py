@@ -120,7 +120,7 @@ def extras(a, objs, caminho):
         c = cadeia(no); M = np.eye(4); base = 0.
         for k in c: M = M @ np.asarray(a.nos[k][1], float)
         ponto = 'Pontos no relevo' in c; estica = bool(ESTICAM & set(c)); base = M[2, 3] if ponto else 0.; dados = []
-        for x, y, z, alt, esp, tom in ps: q = M @ [x, y, z, 1.]; dados += [round(float(q[0]), 4), round(float(q[1]), 4), round(float(q[2] if estica else base), 4), round(float(0 if estica else q[2] - base), 4), round(alt, 4), esp, tom]
+        for x, y, z, alt, esp, tom in ps: q = M @ [x, y, z, 1.]; esp, tom = tinta(esp, tom) if tom and getattr(a, 'tom_absoluto', False) else (esp, tom); dados += [round(float(q[0]), 4), round(float(q[1]), 4), round(float(q[2] if estica else base), 4), round(float(0 if estica else q[2] - base), 4), round(alt, 4), esp, tom]
         pl.append(dict(no='/'.join(c), dados=dados))
     pts = []
     for o in objs:
@@ -142,16 +142,52 @@ def chao_do_dump(d, b, exag=1.0, folga=.007):
     L, R = d['chao']['lado'], d['chao']['alcance']; z = np.frombuffer(b, '<f4', L * L, d['chao']['desloc']).reshape(L, L); return z, R
 
 
-def previa(png, d, chao, vista=None, sol=-50, res=(1200, 750), ocultar=()):
+# Cor média (linear) de cada espécie em public/texturas3d/arvores.webp.
+MEDIAS = dict(carvalho=(.039, .074, .013), faia=(.067, .141, .022), betula=(.149, .231, .043), salgueiro=(.114, .164, .046), pinheiro=(.032, .063, .023), abeto=(.015, .039, .019), cipreste=(.017, .043, .013), cedro=(.036, .067, .042), azevinho=(.015, .041, .015), mallorn=(.399, .233, .041),
+              oliveira=(.116, .148, .074), pomar=(.083, .14, .025), laburno=(.158, .181, .025), perene=(.029, .08, .028), nevada=(.403, .446, .383), morta=(.1, .077, .052), arbusto=(.057, .08, .02), junco=(.094, .097, .027), tufo=(.569, .569, .569))
+FOLHOSAS = ('carvalho', 'faia', 'betula', 'salgueiro', 'pomar', 'oliveira')
+
+
+def tinta(esp, tom):
+    """O aplicativo multiplica a textura da planta pela tinta: converte a cor desejada. Cores vivas demais para o verde da espécie passam às vistas claras (nevada, tufo)."""
+    nome = atelie.ESPECIES[esp]; f = atelie.lin(tom) / MEDIAS[nome]
+    if f.max() > 1.7 and (nome in FOLHOSAS or nome == 'arbusto'): nome = 'tufo' if nome == 'arbusto' else 'nevada'; f = atelie.lin(tom) / MEDIAS[nome]
+    f = np.clip(f / max(1., f.max()), 0, 1); q = np.round(255 * np.where(f <= .0031308, f * 12.92, 1.055 * f ** (1 / 2.4) - .055)).astype(int); return atelie.ESPECIES.index(nome), int(q[0]) << 16 | int(q[1]) << 8 | int(q[2]) or 1
+
+
+def plantas_de_previa(a):
+    """Volumes simples no lugar das vistas de árvore, que só o aplicativo desenha."""
+    FORMA = {**{e: 'cone' for e in ('pinheiro', 'abeto', 'cipreste', 'cedro')}, **{e: 'bola' for e in ('tufo', 'arbusto')}}; V0, F0 = atelie.ICO[1]; n = len(V0); VERDES = dict(betula=0x86a050, morta=0x4a4038, junco=0x8d8a4a, pinheiro=0x35502f, abeto=0x2f4a30)
+    for no, ps in a.plantas.items():
+        V, C = [], []
+        for x, y, z, alt, esp, tom in ps:
+            e = atelie.ESPECIES[esp]; f = FORMA.get(e, 'copa'); U = V0 * .5 + [0, 0, .5]
+            if f == 'cone': U = np.c_[U[:, :2] * (1.1 - U[:, 2:]) * .75, U[:, 2]]
+            elif f == 'copa': U = np.c_[U[:, :2] * .8, .25 + U[:, 2] * .75]
+            V.append(U * alt + [x, y, z]); C.append(np.tile([*atelie.lin(tom or VERDES.get(e, 0x55752f)), 1.], (n, 1)) * np.c_[np.tile(.6 + .5 * U[:, 2:], (1, 3)), np.ones(n)])
+        k = len(V); V, C = np.concatenate(V), np.concatenate(C); F = (F0[None] + np.arange(k)[:, None, None] * n).reshape(-1, 3); me = bpy.data.meshes.new('plantas'); me.vertices.add(len(V)); me.vertices.foreach_set('co', V.astype('f4').ravel()); me.loops.add(len(F) * 3); me.loops.foreach_set('vertex_index', F.astype('i4').ravel()); me.polygons.add(len(F)); me.polygons.foreach_set('loop_start', np.arange(len(F), dtype='i4') * 3); me.update(calc_edges=True); me.shade_smooth()
+        c = me.color_attributes.new('cor', 'FLOAT_COLOR', 'POINT'); c.data.foreach_set('color', C.astype('f4').ravel()); me.materials.append(material('folhagem')); o = bpy.data.objects.new('plantas', me); o['apoio'] = 1; o['no'] = no; bpy.context.scene.collection.objects.link(o); o.parent = bpy.data.objects[no]
+
+
+def exagerar(e):
+    """O mesmo que DetalhesReinos faz com os nós que acompanham o relevo."""
+    for o in bpy.data.objects:
+        if o.name in ESTICAM or o.name == 'Pontos no relevo': o.scale.z = e
+        elif o.parent and o.parent.name == 'Pontos no relevo' and o.type == 'EMPTY': o.scale.z = 1 / e
+    bpy.context.view_layer.update()
+
+
+def previa(png, d, chao, vista=None, sol=-50, res=(1200, 750), ocultar=(), exagero=1.):
     s = bpy.context.scene; sites = []
     for o in bpy.data.objects:
         if o.get('no') in ocultar: o.hide_render = True
     z, R = chao; L = len(z); x = np.linspace(-R, R, L); folga = d.get('folga') or .007; X, Y = np.meshgrid(x, x)
     if d['h'] == 0: z = np.where(z <= 1e-4, -.03, z)
+    z = z * exagero
     def malha(n, V, F, c, r):
         me = bpy.data.meshes.new(n); me.from_pydata(V, [], F); me.shade_smooth(); m = bpy.data.materials.new(n); m.use_nodes = True; p = m.node_tree.nodes['Principled BSDF']; p.inputs['Base Color'].default_value = (*c, 1); p.inputs['Roughness'].default_value = r; me.materials.append(m); o = bpy.data.objects.new(n, me); o['apoio'] = 1; s.collection.objects.link(o)
     malha('chao', np.stack([X, Y, z - folga], -1).reshape(-1, 3).tolist(), [(j * L + i, j * L + i + 1, j * L + L + i + 1, j * L + L + i) for j in range(L - 1) for i in range(L - 1)], (.13, .165, .07), 1)
-    q = R * 6; m = -d['h'] - folga; malha('mar', [(-q, -q, m), (q, -q, m), (q, q, m), (-q, q, m)], [(0, 1, 2, 3)], (.02, .06, .085), .2)
+    q = R * 6; m = -d['h'] * exagero - folga; malha('mar', [(-q, -q, m), (q, -q, m), (q, q, m), (-q, q, m)], [(0, 1, 2, 3)], (.02, .06, .085), .2)
     v = vista or d['vista']; r, t = math.radians(v['rumo']), math.radians(v['inclinacao']); al = Vector((v['x'] - d['em'][0], v['y'] - d['em'][1], v.get('z', 0))); pos = al + Vector((-math.sin(r) * math.sin(t), -math.cos(r) * math.sin(t), math.cos(t))) * v['d']
     c = bpy.data.cameras.new('c'); c.sensor_fit = 'VERTICAL'; c.angle_y = math.radians(38); c.clip_start = v['d'] * .002; c.clip_end = 5000; co = bpy.data.objects.new('c', c); s.collection.objects.link(co); co.location = pos; co.rotation_euler = (al - pos).to_track_quat('-Z', 'Y').to_euler(); s.camera = co
     su = bpy.data.lights.new('s', 'SUN'); su.energy = 4.2; su.angle = .01; su.color = (1, .93, .82); so = bpy.data.objects.new('s', su); s.collection.objects.link(so); so.rotation_euler = (math.radians(50), 0, -r + math.radians(sol))
@@ -164,7 +200,7 @@ def limpar():
 
 
 def principal():
-    ap = argparse.ArgumentParser(); ap.add_argument('--saida'); ap.add_argument('--dump', required=True); ap.add_argument('--previa'); ap.add_argument('--vista', help='d,rumo,inclinacao[,dx,dy,dz]'); ap.add_argument('--sem-glb', action='store_true'); ap.add_argument('--sem-ao', action='store_true'); ap.add_argument('--blend'); ap.add_argument('chaves', nargs='+')
+    ap = argparse.ArgumentParser(); ap.add_argument('--saida'); ap.add_argument('--dump', required=True); ap.add_argument('--previa'); ap.add_argument('--vista', help='d,rumo,inclinacao[,dx,dy,dz]'); ap.add_argument('--sem-glb', action='store_true'); ap.add_argument('--sem-ao', action='store_true'); ap.add_argument('--blend'); ap.add_argument('--exagero', type=float, default=1., help='estica o relevo na prévia, como o aplicativo (2,5), e mostra as plantas'); ap.add_argument('chaves', nargs='+')
     o = ap.parse_args(sys.argv[sys.argv.index('--') + 1:]); import sitios
     if o.saida: json.dump({k: v.folga for k, v in sitios.SITIOS.items() if v.folga is not None}, open(os.path.join(o.saida, 'folgas.json'), 'w'))
     for ch in o.chaves:
@@ -181,7 +217,8 @@ def principal():
         if o.previa:
             v = None
             if o.vista: q = [float(x) for x in o.vista.split(',')] + [0, 0, 0]; v = dict(d=q[0], rumo=q[1], inclinacao=q[2], x=d['vista']['x'] + q[3], y=d['vista']['y'] + q[4], z=q[5])
-            previa(os.path.join(os.path.abspath(o.previa), ch + '.png'), d, chao, v, ocultar=sit.ocultos_na_previa(a))
+            if o.exagero != 1: plantas_de_previa(a); exagerar(o.exagero)
+            previa(os.path.join(os.path.abspath(o.previa), ch + '.png'), d, chao, v, ocultar=sit.ocultos_na_previa(a), exagero=o.exagero)
         print(f'SITIO {ch}: {tri} triângulos, {np_} plantas, {len(objs)} malhas; modelar {t1 - t0:.1f}s, oclusão {t2 - t1:.1f}s, total {time.time() - t0:.1f}s', flush=True)
 
 

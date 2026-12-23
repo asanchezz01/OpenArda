@@ -6,6 +6,7 @@ import { estadoTerreno, lugarPorId, reinoPorId, tempo, terreno } from '../src/co
 import { COLINA_MENEGROTH, MARGEM_NARGOTHROND, VISTA_TUMLADEN, faseGondolin } from '../src/core/detalhes';
 import { GRUPOS_3D, NOVAS_VISITAS, PORTOES_ECHOR } from '../src/core/visitas';
 import { maquete } from '../src/render/arquitetura';
+import { luzDasArvores } from '../src/render/lighting';
 import { DetalhesReinos } from '../src/render/detalhes';
 import { arcada, moldura } from '../src/render/numenor-acabamentos';
 import { casco } from '../src/render/oficina';
@@ -36,7 +37,7 @@ function atualizar(camada: DetalhesReinos, v: typeof NOVAS_VISITAS[number], ref:
 
 describe('expansão dos reinos em 3D', () => {
   it.each(NOVAS_VISITAS)('$id é visitável pela ficha e cria geometria no relevo', (v) => {
-    const app = { t: tempo.cursor(v.padrao) } as App;
+    const app = { t: tempo.cursor(v.padrao), hora: 6, faseArvores: () => luzDasArvores(6) } as App;
     expect(fichaLugar(app, v.lugar)).toContain(`data-acao="visitar-3d" data-id="${v.id}"`);
     if (v.lugar.reino) expect(fichaReino(app, reinoPorId.get(v.lugar.reino)!)).toContain(`data-id="${v.id}"`);
     const camada = new DetalhesReinos(), modelo = atualizar(camada, v, v.padrao)!;
@@ -66,6 +67,11 @@ describe('expansão dos reinos em 3D', () => {
     ['esgaroth', 'TE:2940', 'ativo'], ['esgaroth', 'TE:2941', 'queimada'], ['esgaroth', 'TE:2944', 'ativo'],
     ['amon-sul', 'TE:1408', 'ativo'], ['amon-sul', 'TE:3018', 'ruina'], ['tol-sirion', 'PE:456', 'ativo'], ['tol-sirion', 'PE:457', 'ruina'],
     ['morannon', 'TE:1000', 'gondor'], ['morannon', 'TE:2000', 'abandonado'], ['morannon', 'TE:3018', 'ativo'], ['morannon', 'TE:3019', 'destruido'],
+    ['numenor', 'SE:3318', null], ['numenor', 'SE:3319', 'onda'], ['numenor', 'TE:1', null], ['doriath', 'PE:400', 'ativo'], ['doriath', 'PE:587', null],
+    ['emyn-beraid', 'SE:3319', null], ['emyn-beraid', 'SE:3320', 'ativo'], ['floresta-trevas', 'TE:1000', null], ['floresta-trevas', 'TE:1050', 'ativo'],
+    ['anfauglith', 'PE:400', 'ativo'], ['anfauglith', 'PE:460', 'ruina'], ['dorthonion', 'PE:400', 'ativo'], ['dorthonion', 'PE:460', 'ruina'],
+    ['ered-nimrais', 'TE:2500', null], ['ered-nimrais', 'TE:3019', 'ativo'], ['mordor', 'TE:2900', 'ativo'], ['mordor', 'TE:3018', 'guerra'], ['mordor', 'TE:3019', 'ativo'],
+    ['belegaer', 'PE:400', null], ['belegaer', 'TE:3019', 'ativo'], ['helcaraxe', 'AA:#aa-helcaraxe', 'travessia'],
   ])('%s em %s passa à fase %s', (id, ref, fase) => {
     expect(destino(id).fase(tempo.cursor(ref))).toBe(fase);
   });

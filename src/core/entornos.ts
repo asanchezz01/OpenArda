@@ -451,6 +451,127 @@ export const ENTORNOS: Record<string, Entorno> = {
     solo: [{ canal: 'relva', onde: tudo }, { canal: 'cultivo', onde: lavrado(anel(0.85, 3.6)) }],
     texto: 'Lebennin, a terra de campos verdes e muitos rios, desce até o Anduin.', ressalva: 'Os olivais e os talhões são interpretações.',
   },
+
+  // ------------------------------------------------ Paisagens das fotografias (scripts/blender/natureza.py e natureza_terceira.py)
+  ezellohar: {
+    raio: 3, passo: 0.024, flor: 0xffffff,
+    matas: [{ onde: e(anel(1, 3), capoes(0.6, 0.6)), plantas: { faia: 2, betula: 2, perene: 1 }, dens: 0.5, fases: /ativo/ }, { onde: capoes(0.6, 0.6), plantas: { morta: 1 }, dens: 0.12, fases: /ruina/ }],
+    solo: [{ canal: 'relva', onde: tudo, fases: /ativo/ }, { canal: 'flores', onde: capoes(0.5, 0.4), fases: /ativo/ }, { canal: 'queimado', onde: disco(0, 0, 1.6, 0.5), fases: /ruina/ }],
+    texto: 'Ezellohar é o monte verde diante do portão ocidental de Valmar, onde Yavanna fez nascer Telperion e Laurelin. Depois do ataque de Melkor e Ungoliant, as Árvores secaram.',
+    ressalva: 'Os bosques da planície e a extensão da terra escurecida são interpretações.',
+  },
+  taniquetil: {
+    raio: 9, passo: 0.07, matas: [{ onde: e(abaixo(-5, -4), capoes(0.45, 1.4)), plantas: { pinheiro: 3, abeto: 2 }, dens: 0.4, alt: [0.04, 0.06] }],
+    texto: 'Taniquetil é a mais alta das montanhas de Arda. No cume, coberto de neve eterna, ficam as mansões de Manwë e Varda.', ressalva: 'A forma dos salões e os pinheiros nas encostas baixas são interpretações.',
+  },
+  pelori: { raio: 0, matas: [], texto: 'As Pelóri são a muralha de montanhas de Aman, a mais alta de Arda, com as encostas íngremes voltadas para o mar.', ressalva: 'O recorte dos picos e as geleiras são interpretações.' },
+  helcaraxe: { raio: 0, matas: [], texto: 'No Helcaraxë, as águas do Mar Circundante e de Belegaer se encontram: há névoas mortais, correntes e gelo que se choca. Fingolfin atravessou ali com seu povo.', ressalva: 'A posição dos blocos de gelo e o caminho dos elfos são interpretações.' },
+  numenor: { raio: 0, matas: [], texto: 'Em SE 3319, o Meneltarma lançou fogo e a onda cobriu Númenor com suas cidades, torres e jardins.', ressalva: 'A cena reúne numa vista só a onda, a montanha e uma cidade costeira. As escalas e as distâncias foram aproximadas.' },
+  doriath: {
+    raio: 2.6, passo: 0.019, flor: 0xf6fbef, matas: [{ ...RIPARIA, dens: 0.3 }, { onde: anel(0.5, 2.6), plantas: { faia: 9, betula: 1, arbusto: 1 }, dens: 0.8, alt: [0.026, 0.042] }],
+    solo: [{ canal: 'relva', onde: tudo }, { canal: 'flores', onde: capoes(0.55, 0.25) }],
+    texto: 'Em Neldoreth, a floresta de faias de Doriath, Beren viu Lúthien dançar na relva entre as cicutas. Niphredil floresceu ali quando ela nasceu.', ressalva: 'A clareira e o desenho dos troncos são interpretações.',
+  },
+  'nan-elmoth': {
+    raio: 2.2, passo: 0.017, matas: [{ onde: anel(0.4, 1.7, 0.2), plantas: { abeto: 4, faia: 3, pinheiro: 1 }, dens: 0.85, alt: [0.03, 0.05], tom: 0x9fb0a0 }, { onde: tudo, plantas: { arbusto: 2, carvalho: 1 }, dens: 0.02 }],
+    texto: 'As árvores de Nan Elmoth eram as mais altas e escuras de Beleriand, e o sol nunca chegava ao chão. Ali Thingol encontrou Melian, e mais tarde morou Eöl.', ressalva: 'A espécie das árvores é interpretação.',
+  },
+  brethil: {
+    raio: 2.6, passo: 0.02, matas: [{ ...RIPARIA, dens: 0.3 }, { onde: anel(0.6, 2.6), plantas: { betula: 8, faia: 2, carvalho: 1, arbusto: 1 }, dens: 0.68, alt: [0.02, 0.034] }], solo: [{ canal: 'relva', onde: tudo }],
+    texto: 'Brethil é uma floresta clara, de árvores esparsas, entre o Sirion e o Teiglin, onde viveu o Povo de Haleth.', ressalva: 'As bétulas seguem o significado proposto para o nome. As casas e o riacho são interpretações.',
+  },
+  'cabed-en-aras': {
+    raio: 2.8, passo: 0.021, matas: [{ onde: e(anel(0.7, 2.8), capoes(0.4, 0.6)), plantas: { betula: 3, faia: 2, carvalho: 2, arbusto: 1 }, dens: 0.6 }, { onde: tudo, plantas: { arbusto: 3, pinheiro: 1 }, dens: 0.03 }], solo: [{ canal: 'relva', onde: tudo }],
+    texto: 'Em Cabed-en-Aras, o Teiglin corre por uma garganta funda e estreita que um cervo podia saltar. Túrin matou Glaurung ali.', ressalva: 'A altura das paredes e as matas são interpretações.',
+  },
+  ossiriand: {
+    raio: 3, passo: 0.022, flor: 0xffffff, matas: [{ ...RIPARIA, dens: 0.4 }, { onde: e(anel(0.6, 3), capoes(0.42, 0.7)), plantas: { carvalho: 4, faia: 2, betula: 1, arbusto: 1 }, dens: 0.66 }, { onde: tudo, plantas: { carvalho: 1, arbusto: 2 }, dens: 0.02 }],
+    solo: [{ canal: 'relva', onde: tudo }, { canal: 'flores', onde: capoes(0.5, 0.35) }],
+    texto: 'Ossiriand é a Terra dos Sete Rios, verde em todas as estações, onde viviam os Laiquendi. Barbárvore lembra os bosques de olmos de lá no verão.', ressalva: 'O riacho mostrado e as clareiras são interpretações.',
+  },
+  hithlum: {
+    raio: 6, passo: 0.045, matas: [{ onde: e(anel(2, 6), encosta(0.06, 0.16)), plantas: { pinheiro: 5, abeto: 2 }, dens: 0.6, alt: [0.03, 0.05] }, ...campoAberto({ betula: 2, pinheiro: 1 }, 0.4, 0.68)], solo: [{ canal: 'relva', onde: tudo }],
+    texto: 'Hithlum é a Terra da Névoa, fria e cercada de montanhas. Fingolfin acampou junto ao lago Mithrim.', ressalva: 'As matas e a forma exata das margens são interpretações.',
+  },
+  dorthonion: {
+    raio: 5, passo: 0.036, matas: [{ onde: e(anel(1.3, 5), capoes(0.36, 1)), plantas: { pinheiro: 6, abeto: 1 }, dens: 0.72, alt: [0.034, 0.055], fases: /ativo/ }, { onde: e(anel(1.3, 5), capoes(0.36, 1)), plantas: { pinheiro: 3, morta: 3 }, dens: 0.6, alt: [0.034, 0.055], tom: 0x9a9a92, fases: /ruina/ }, { onde: tudo, plantas: { arbusto: 1 }, dens: 0.05 }],
+    solo: [{ canal: 'queimado', onde: capoes(0.45, 0.8), fases: /ruina/ }],
+    texto: 'Dorthonion é um planalto de pinheirais, com charnecas e lagos entre morros nus. Depois da Dagor Bragollach virou Taur-nu-Fuin, uma floresta de pavor.', ressalva: 'A posição dos três lagos e a densidade das árvores são interpretações.',
+  },
+  anfauglith: {
+    raio: 5, passo: 0.04, matas: [{ onde: capoes(0.62, 0.8), plantas: { arbusto: 1 }, dens: 0.12, fases: /ativo/ }, { onde: capoes(0.6, 0.7), plantas: { morta: 1 }, dens: 0.03, fases: /ruina/ }],
+    solo: [{ canal: 'relva', onde: tudo, fases: /ativo/ }, { canal: 'queimado', onde: tudo, fases: /ruina/ }],
+    texto: 'Ard-galen era uma grande planície de relva ao norte de Dorthonion. Os rios de fogo da Dagor Bragollach a queimaram, e ela passou a se chamar Anfauglith, a Poeira Sufocante.', ressalva: 'As fendas e os restos espalhados são interpretações.',
+  },
+  brithombar: {
+    raio: 3, passo: 0.022, matas: [{ onde: e(anel(0.9, 3), capoes(0.56, 0.6), nao(praia(0.1))), plantas: { betula: 2, carvalho: 2, arbusto: 2 }, dens: 0.5 }, { onde: nao(praia(0.05)), plantas: { arbusto: 1 }, dens: 0.03 }], solo: [{ canal: 'relva', onde: tudo }],
+    texto: 'Brithombar era um dos dois portos murados dos Falathrim, na costa da Falas. Os exércitos de Morgoth o destruíram em PE 473.', ressalva: 'A planta do porto e a vegetação são interpretações.',
+  },
+  'portos-sirion': {
+    raio: 3, passo: 0.022, matas: [{ onde: ou(praia(0.12), margem(0.12)), plantas: { junco: 6, salgueiro: 1, arbusto: 1 }, dens: 0.55, alt: [0.008, 0.014] }, ...campoAberto({ salgueiro: 2, betula: 1 }, 0.4, 0.66)], solo: [{ canal: 'relva', onde: tudo }],
+    texto: 'Nas Fozes do Sirion, entre juncos e areia, os sobreviventes de Doriath e Gondolin viveram com Elwing e Eärendil até o ataque dos filhos de Fëanor.', ressalva: 'As casas, os cais e o desenho dos canais são interpretações.',
+  },
+  'ered-luin': {
+    raio: 9, passo: 0.07, matas: [{ onde: e(anel(2.6, 9, 0.4), capoes(0.4, 1.3), abaixo(0.2, 0.7)), plantas: { pinheiro: 4, abeto: 3 }, dens: 0.6, alt: [0.036, 0.056] }], solo: [{ canal: 'relva', onde: abaixo(0.1, 0.5) }],
+    texto: 'As Ered Luin, ou Montanhas Azuis, separavam Beleriand de Eriador. Nogrod e Belegost ficavam no lado leste.', ressalva: 'O recorte dos picos, o vale e as matas são interpretações.',
+  },
+  cuivienen: {
+    raio: 4.5, passo: 0.034, matas: [{ onde: e(anel(1.4, 4.5), nao(praia(0.1)), capoes(0.38, 0.9)), plantas: { pinheiro: 4, abeto: 3 }, dens: 0.66, alt: [0.036, 0.058], tom: 0xb0c0b8 }, juncal(0.3)],
+    texto: 'Cuiviénen era uma baía na margem leste do Mar de Helcar, sob montanhas de onde desciam águas. Ali os elfos despertaram à luz das estrelas.', ressalva: 'A posição no mapa, as colinas e as matas são interpretações.',
+  },
+  'emyn-beraid': {
+    raio: 3.6, passo: 0.026, matas: [...campoAberto({ carvalho: 2, betula: 1 }, 0.45, 0.68)], solo: [{ canal: 'relva', onde: tudo }],
+    texto: 'Nas Colinas das Torres há três torres élficas brancas, e a mais alta fica sozinha sobre um monte verde. Gil-galad as construiu para Elendil, e em Elostirion ficava uma palantír.', ressalva: 'O desenho das torres e a distância entre elas são interpretações.',
+  },
+  hithaeglir: {
+    raio: 9, passo: 0.07, matas: [{ onde: e(abaixo(-2.7, -2), capoes(0.4, 1.3)), plantas: { pinheiro: 4, abeto: 3 }, dens: 0.55, alt: [0.04, 0.06] }],
+    texto: 'Caradhras, o Chifre-vermelho, tem encostas íngremes de um vermelho opaco e cume de neve. É um dos três picos sobre Moria.', ressalva: 'A geleira e as cristas são interpretações.',
+  },
+  'ered-nimrais': {
+    raio: 6, passo: 0.045, matas: [{ onde: e(anel(2.2, 6), ou(encosta(0.06, 0.16), capoes(0.6, 1))), plantas: { pinheiro: 3, abeto: 2, carvalho: 2 }, dens: 0.6, alt: [0.03, 0.05] }], solo: [{ canal: 'relva', onde: tudo }],
+    texto: 'Os faróis de Gondor ficavam em colinas ao norte das Montanhas Brancas: Amon Dîn, Eilenach, Nardol, Erelas, Min-Rimmon, Calenhad e Halifirien.', ressalva: 'A cena aproxima seis colinas que no mapa ficam a dezenas de quilômetros umas das outras.',
+  },
+  fangorn: {
+    raio: 2.4, passo: 0.018, matas: [{ ...RIPARIA, dens: 0.2 }, { onde: anel(0.45, 2.4), plantas: { carvalho: 6, faia: 4, arbusto: 1 }, dens: 0.88, alt: [0.028, 0.046], tom: 0xd8ecc0 }],
+    texto: 'Fangorn é uma floresta muito antiga, de ar abafado, com líquens pendentes nos ramos retorcidos. Ali moram os Ents.', ressalva: 'O riacho e o tamanho das árvores, ampliadas para aparecerem no mapa, são interpretações.',
+  },
+  'floresta-trevas': {
+    raio: 2.4, passo: 0.018, matas: [{ onde: anel(0.45, 2.4), plantas: { abeto: 5, carvalho: 3, pinheiro: 2, morta: 1 }, dens: 0.9, alt: [0.028, 0.046], tom: 0x9aa096 }],
+    texto: 'Por volta de TE 1050 uma sombra caiu sobre a Grande Floresta Verde, que passou a se chamar Trevamata. Nela há teias, olhos que brilham no escuro e uma trilha estreita.', ressalva: 'O tamanho das árvores e a posição das teias são interpretações.',
+  },
+  'rio-anduin': {
+    raio: 4.4, passo: 0.033, matas: [{ ...RIPARIA, dens: 0.35 }, { onde: e(anel(1.3, 4.4), capoes(0.42, 0.8)), plantas: { nevada: 1 }, dens: 0.2, tom: 0xd9702f }, { onde: e(anel(1.3, 4.4), capoes(0.42, 0.8)), plantas: { nevada: 1 }, dens: 0.18, tom: 0xe0a040 }, { onde: e(anel(1.3, 4.4), capoes(0.42, 0.8)), plantas: { faia: 1, carvalho: 1 }, dens: 0.25 }], solo: [{ canal: 'relva', onde: tudo }],
+    texto: 'O Anduin é o Grande Rio das Terras Selvagens. A Comitiva do Anel desceu por ele em três barcos cinzentos dados em Lórien, no fim do inverno.', ressalva: 'As ilhotas são interpretação. As cores de outono seguem a fotografia, não a data da viagem.',
+  },
+  'campos-de-lis': {
+    raio: 3, passo: 0.02, flor: 0xf3c728, matas: [{ onde: ou(margem(0.3), capoes(0.45, 0.4)), plantas: { junco: 9, salgueiro: 1 }, dens: 0.4, alt: [0.009, 0.016] }, { onde: tudo, plantas: { salgueiro: 1, betula: 1, arbusto: 2 }, dens: 0.02 }],
+    solo: [{ canal: 'relva', onde: tudo }, { canal: 'flores', onde: capoes(0.45, 0.3) }],
+    texto: 'Onde o Rio de Lis encontra o Anduin há um grande brejo de juncos e íris amarelas, mais altas que um homem. Isildur morreu ali, e o Um ficou perdido na água.', ressalva: 'O traçado dos canais é interpretação.',
+  },
+  'mar-rhun': {
+    raio: 4.4, passo: 0.033, matas: [juncal(0.5), ...campoAberto({ carvalho: 2, arbusto: 3 }, 0.35, 0.7)], solo: [{ canal: 'relva', onde: tudo }],
+    texto: 'O Mar de Rhûn é um mar interior no extremo leste do mapa, com ilhas, uma floresta a nordeste e colinas a sudoeste.', ressalva: 'Os textos quase não descrevem este lugar. A aldeia, os barcos e a vegetação são interpretações.',
+  },
+  rauros: {
+    raio: 5, passo: 0.038, matas: [{ onde: e(anel(1.7, 5), capoes(0.36, 0.8), nao(margem(0.1))), plantas: { pinheiro: 3, carvalho: 2, faia: 2, betula: 1 }, dens: 0.66, alt: [0.028, 0.046] }], solo: [{ canal: 'relva', onde: tudo }],
+    texto: 'O Anduin sai do lago Nen Hithoel e cai em Rauros. Tol Brandir se ergue na água entre Amon Hen, a oeste, e Amon Lhaw, a leste.', ressalva: 'As distâncias foram reduzidas para caberem numa vista só. A altura da queda é aproximada.',
+  },
+  belegaer: {
+    raio: 3.4, passo: 0.026, matas: [{ onde: e(anel(1, 3.4), nao(praia(0.15)), capoes(0.62, 0.7)), plantas: { pinheiro: 1, carvalho: 2, arbusto: 3 }, dens: 0.4 }, { onde: nao(praia(0.08)), plantas: { arbusto: 1 }, dens: 0.03 }], solo: [{ canal: 'relva', onde: tudo }],
+    texto: 'Belegaer, o Grande Mar, separa a Terra-média de Aman. No fim da Terceira Era, os navios élficos ainda partem para o oeste.', ressalva: 'O trecho de costa com falésias foi escolhido pelo atlas; a fotografia não indica o local.',
+  },
+  orodruin: {
+    raio: 6, passo: 0.06, matas: [{ onde: e(anel(2.6, 6), capoes(0.68, 0.7)), plantas: { morta: 2, arbusto: 1 }, dens: 0.02, tom: 0x3f362e }], solo: [{ canal: 'queimado', onde: tudo }],
+    texto: 'Orodruin é um cone de cinza e pedra queimada no planalto de Gorgoroth. A Estrada de Sauron sobe em volta dele até as Sammath Naur, as Câmaras de Fogo.', ressalva: 'Os rios de lava e o número de voltas da estrada são interpretações.',
+  },
+  mordor: {
+    raio: 5, passo: 0.05, matas: [{ onde: capoes(0.66, 0.6), plantas: { morta: 2, arbusto: 2 }, dens: 0.03, tom: 0x453a2e }], solo: [{ canal: 'queimado', onde: tudo }],
+    texto: 'Gorgoroth é uma planície de cinza cheia de crateras, cortada por estradas. Na Guerra do Anel havia ali acampamentos de tendas, alguns como cidades.', ressalva: 'A posição das crateras e dos acampamentos é interpretação.',
+  },
+  dagorlad: {
+    raio: 3, passo: 0.02, matas: [{ onde: capoes(0.4, 0.4), plantas: { junco: 6, morta: 1, arbusto: 1 }, dens: 0.4, alt: [0.008, 0.015], tom: 0xd8c8a0 }], solo: [{ canal: 'queimado', onde: capoes(0.55, 0.5) }],
+    texto: 'Os Pântanos Mortos cresceram para leste e cobriram os túmulos da batalha de Dagorlad. Luzes pálidas aparecem sobre a água, e nela se veem rostos dos mortos.', ressalva: 'O desenho das poças e o número de luzes são interpretações.',
+  },
 };
 
 // ---------------------------------------------------------------- riachos locais (coordenadas do mapa)

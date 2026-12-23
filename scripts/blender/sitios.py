@@ -5,6 +5,8 @@ import enriquecer
 import ermos as E
 import fortalezas as F
 import imladris as I
+import natureza as N
+import natureza_terceira as T
 import povoados as V
 import reinos as R
 from comum import Contexto
@@ -90,3 +92,36 @@ refeito('nindamos', 'ativo', 'ativo', .4)
 refeito('emerie', 'ativo', 'ativo', .3)
 refeito('hyarastorni', 'ativo', 'ativo', .3)
 refeito('noirinan', 'ativo', 'ativo', .5)
+
+
+# Paisagens das fotografias.
+sitio('ezellohar', 'ativo ruina', N.ezellohar, escala=.5, ao=.03, folga=.01)
+sitio('taniquetil', 'ativo', N.taniquetil, escala=2.5, ao=.12, folga=.03)
+sitio('pelori', 'ativo', N.pelori, escala=3.5, ao=.3, folga=0.)
+SITIOS['helcaraxe'] = Sitio('helcaraxe--travessia', N.helcaraxe, 1., .03, .008, 24, ['ativo', 'travessia'])
+sitio('doriath', 'ativo', N.doriath, escala=.35, ao=.02, folga=.008)
+sitio('nan-elmoth', 'ativo', N.nan_elmoth, escala=.35, ao=.02, folga=.008)
+sitio('brethil', 'ativo', N.brethil, escala=.3, ao=.015, folga=.008)
+sitio('cabed-en-aras', 'ativo', N.cabed_en_aras, escala=.6, ao=.04, folga=.008)
+sitio('ossiriand', 'ativo', N.ossiriand, escala=.4, ao=.02, folga=.008)
+sitio('hithlum', 'ativo', N.hithlum, escala=1.2, ao=.08, folga=.01)
+sitio('dorthonion', 'ativo ruina', N.dorthonion, escala=.8, ao=.05, folga=.014)
+sitio('anfauglith', 'ativo ruina', N.anfauglith, escala=.6, ao=.03, folga=.01)
+sitio('brithombar', 'ativo destruido', N.brithombar, escala=.5, ao=.03, folga=0.)
+sitio('portos-sirion', 'ativo destruido', N.portos_sirion, escala=.35, ao=.02, folga=0.)
+sitio('ered-luin', 'ativo', N.ered_luin, escala=1.4, ao=.1, folga=.01)
+sitio('cuivienen', 'ativo', N.cuivienen, escala=.9, ao=.06, folga=.004)
+sitio('numenor', 'onda', T.numenor, escala=1.2, ao=.08, folga=0.)
+sitio('emyn-beraid', 'ativo', T.emyn_beraid, escala=.6, ao=.04, folga=.008)
+sitio('hithaeglir', 'ativo', T.hithaeglir, escala=2.5, ao=.12, folga=.03)
+sitio('ered-nimrais', 'ativo', T.ered_nimrais, escala=1., ao=.06, folga=.01)
+sitio('fangorn', 'ativo', T.fangorn, escala=.35, ao=.02, folga=.008)
+sitio('floresta-trevas', 'ativo', T.floresta_trevas, escala=.35, ao=.02, folga=.008)
+sitio('rio-anduin', 'ativo', T.rio_anduin, escala=.6, ao=.03, folga=.004)
+sitio('campos-de-lis', 'ativo', T.campos_de_lis, escala=.4, ao=.015, folga=.006)
+sitio('mar-rhun', 'ativo', T.mar_rhun, escala=.6, ao=.03, folga=.004)
+sitio('rauros', 'ativo', T.rauros, escala=1., ao=.06, folga=.004)
+sitio('belegaer', 'ativo', T.belegaer, escala=.7, ao=.04, folga=0.)
+sitio('orodruin', 'ativo', T.orodruin, escala=1.6, ao=.1, folga=.02)
+SITIOS['mordor'] = Sitio('mordor--guerra', T.mordor, 1., .05, .01, 24, ['ativo', 'guerra'])
+sitio('dagorlad', 'ativo', T.dagorlad, escala=.4, ao=.02, folga=.006)

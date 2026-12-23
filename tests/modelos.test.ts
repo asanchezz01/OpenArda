@@ -13,7 +13,7 @@ const SEM_MAQUETE = new Set(['cinturao-melian']);
 
 /** Todas as fases que a linha do tempo mostra, ano a ano. */
 const fases = new Map<string, Set<string>>();
-const instantes = ['AL:#al-aman', 'AA:inicio', 'AA:#aa-menegroth', 'AA:#aa-primeira-batalha', 'AA:#aa-silmarils'].map((r) => tempo.cursor(r));
+const instantes = ['AL:#al-aman', 'AA:inicio', 'AA:#aa-menegroth', 'AA:#aa-primeira-batalha', 'AA:#aa-silmarils', 'AA:#aa-helcaraxe'].map((r) => tempo.cursor(r));
 for (const [era, fim] of [['PE', 590], ['SE', 3441], ['TE', 3021]] as const) for (let ano = 1; ano <= fim; ano++) instantes.push(tempo.tAno(era, ano));
 for (const s of SITIOS) {
   const vistas = new Set<string>();

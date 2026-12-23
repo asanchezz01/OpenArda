@@ -2,13 +2,13 @@
  "abismo-de-helm--ativo": {
   "arquivo": "abismo-de-helm--ativo.glb",
   "extras": true,
-  "v": "22d3b7bc",
+  "v": "63244aba",
   "folga": 0.012
  },
  "abismo-de-helm--ruina": {
   "arquivo": "abismo-de-helm--ruina.glb",
   "extras": true,
-  "v": "b545011e",
+  "v": "c293e98b",
   "folga": 0.012
  },
  "alqualonde--ativo": {
@@ -33,6 +33,18 @@
   "arquivo": "andunie.glb",
   "extras": true,
   "v": "2819322c"
+ },
+ "anfauglith--ativo": {
+  "arquivo": "anfauglith--ativo.glb",
+  "extras": true,
+  "v": "96a6dc69",
+  "folga": 0.01
+ },
+ "anfauglith--ruina": {
+  "arquivo": "anfauglith--ruina.glb",
+  "extras": true,
+  "v": "bd911a07",
+  "folga": 0.01
  },
  "angband--ativo": {
   "arquivo": "angband--ativo.glb",
@@ -92,11 +104,47 @@
   "v": "d37a031c",
   "folga": 0.012
  },
+ "belegaer--ativo": {
+  "arquivo": "belegaer--ativo.glb",
+  "extras": true,
+  "v": "a918ab5c",
+  "folga": 0
+ },
+ "brethil--ativo": {
+  "arquivo": "brethil--ativo.glb",
+  "extras": true,
+  "v": "bdf18de7",
+  "folga": 0.008
+ },
  "bri--ativo": {
   "arquivo": "bri--ativo.glb",
   "extras": true,
   "v": "8b37a7f3",
   "folga": 0.008
+ },
+ "brithombar--ativo": {
+  "arquivo": "brithombar--ativo.glb",
+  "extras": true,
+  "v": "85aca331",
+  "folga": 0
+ },
+ "brithombar--destruido": {
+  "arquivo": "brithombar--destruido.glb",
+  "extras": true,
+  "v": "d5eef3ed",
+  "folga": 0
+ },
+ "cabed-en-aras--ativo": {
+  "arquivo": "cabed-en-aras--ativo.glb",
+  "extras": true,
+  "v": "4b0cbe5e",
+  "folga": 0.008
+ },
+ "campos-de-lis--ativo": {
+  "arquivo": "campos-de-lis--ativo.glb",
+  "extras": true,
+  "v": "519d3c04",
+  "folga": 0.006
  },
  "caras-galadhon--ativo": {
   "arquivo": "caras-galadhon--ativo.glb",
@@ -116,6 +164,18 @@
   "v": "41fe7128",
   "folga": 0.007
  },
+ "cuivienen--ativo": {
+  "arquivo": "cuivienen--ativo.glb",
+  "extras": true,
+  "v": "a6428fc8",
+  "folga": 0.004
+ },
+ "dagorlad--ativo": {
+  "arquivo": "dagorlad--ativo.glb",
+  "extras": true,
+  "v": "2dc2ee69",
+  "folga": 0.006
+ },
  "dol-amroth--ativo": {
   "arquivo": "dol-amroth--ativo.glb",
   "extras": true,
@@ -133,6 +193,30 @@
   "extras": true,
   "v": "e89aa498",
   "folga": 0.012
+ },
+ "doriath--ativo": {
+  "arquivo": "doriath--ativo.glb",
+  "extras": true,
+  "v": "e835b3d5",
+  "folga": 0.008
+ },
+ "doriath--destruido": {
+  "arquivo": "doriath--ativo.glb",
+  "extras": true,
+  "v": "e835b3d5",
+  "folga": 0.008
+ },
+ "dorthonion--ativo": {
+  "arquivo": "dorthonion--ativo.glb",
+  "extras": true,
+  "v": "b87298f1",
+  "folga": 0.014
+ },
+ "dorthonion--ruina": {
+  "arquivo": "dorthonion--ruina.glb",
+  "extras": true,
+  "v": "b602784b",
+  "folga": 0.014
  },
  "edoras": {
   "arquivo": "edoras.glb",
@@ -155,6 +239,12 @@
   "arquivo": "emerie--ativo.glb",
   "extras": true,
   "v": "96bab9ec"
+ },
+ "emyn-beraid--ativo": {
+  "arquivo": "emyn-beraid--ativo.glb",
+  "extras": true,
+  "v": "c870694e",
+  "folga": 0.008
  },
  "erebor--abandonado": {
   "arquivo": "erebor--abandonado.glb",
@@ -186,6 +276,18 @@
   "v": "92acf6d1",
   "folga": 0.02
  },
+ "ered-luin--ativo": {
+  "arquivo": "ered-luin--ativo.glb",
+  "extras": true,
+  "v": "9b9b4ae2",
+  "folga": 0.01
+ },
+ "ered-nimrais--ativo": {
+  "arquivo": "ered-nimrais--ativo.glb",
+  "extras": true,
+  "v": "20d1cf9c",
+  "folga": 0.01
+ },
  "esgaroth--ativo": {
   "arquivo": "esgaroth--ativo.glb",
   "extras": true,
@@ -197,6 +299,30 @@
   "extras": true,
   "v": "47b9e91f",
   "folga": 0
+ },
+ "ezellohar--ativo": {
+  "arquivo": "ezellohar--ativo.glb",
+  "extras": true,
+  "v": "b3258f40",
+  "folga": 0.01
+ },
+ "ezellohar--ruina": {
+  "arquivo": "ezellohar--ruina.glb",
+  "extras": true,
+  "v": "c1c34201",
+  "folga": 0.01
+ },
+ "fangorn--ativo": {
+  "arquivo": "fangorn--ativo.glb",
+  "extras": true,
+  "v": "aac7bce2",
+  "folga": 0.008
+ },
+ "floresta-trevas--ativo": {
+  "arquivo": "floresta-trevas--ativo.glb",
+  "extras": true,
+  "v": "baca99fe",
+  "folga": 0.008
  },
  "fornost--ativo": {
   "arquivo": "fornost--ativo.glb",
@@ -231,6 +357,12 @@
   "v": "2826be6c",
   "folga": 0
  },
+ "helcaraxe": {
+  "arquivo": "helcaraxe.glb",
+  "extras": true,
+  "v": "c52a3630",
+  "folga": 0.008
+ },
  "himring--abandonado": {
   "arquivo": "himring--abandonado.glb",
   "extras": true,
@@ -242,6 +374,18 @@
   "extras": true,
   "v": "71da47d8",
   "folga": 0.012
+ },
+ "hithaeglir--ativo": {
+  "arquivo": "hithaeglir--ativo.glb",
+  "extras": true,
+  "v": "df166b5c",
+  "folga": 0.03
+ },
+ "hithlum--ativo": {
+  "arquivo": "hithlum--ativo.glb",
+  "extras": true,
+  "v": "8fdb8421",
+  "folga": 0.01
  },
  "hyarastorni--ativo": {
   "arquivo": "hyarastorni--ativo.glb",
@@ -275,7 +419,13 @@
  "khazad-dum": {
   "arquivo": "khazad-dum.glb",
   "extras": true,
-  "v": "7e318c4c"
+  "v": "9ef1f90b"
+ },
+ "mar-rhun--ativo": {
+  "arquivo": "mar-rhun--ativo.glb",
+  "extras": true,
+  "v": "a5ec7633",
+  "folga": 0.004
  },
  "menegroth": {
   "arquivo": "menegroth.glb",
@@ -342,6 +492,18 @@
   "v": "9f535bef",
   "folga": 0.01
  },
+ "mordor": {
+  "arquivo": "mordor.glb",
+  "extras": true,
+  "v": "8d7b7022",
+  "folga": 0.01
+ },
+ "nan-elmoth--ativo": {
+  "arquivo": "nan-elmoth--ativo.glb",
+  "extras": true,
+  "v": "b274f159",
+  "folga": 0.008
+ },
  "nargothrond": {
   "arquivo": "nargothrond.glb",
   "extras": true,
@@ -381,6 +543,12 @@
   "extras": true,
   "v": "7f454e2e"
  },
+ "numenor--onda": {
+  "arquivo": "numenor--onda.glb",
+  "extras": true,
+  "v": "c402a704",
+  "folga": 0
+ },
  "orfalch-echor--abandonado": {
   "arquivo": "orfalch-echor--abandonado.glb",
   "extras": true,
@@ -398,6 +566,12 @@
   "extras": true,
   "v": "0fee83a1",
   "folga": 0.007
+ },
+ "orodruin--ativo": {
+  "arquivo": "orodruin--ativo.glb",
+  "extras": true,
+  "v": "062e738c",
+  "folga": 0.02
  },
  "osgiliath--incendiada": {
   "arquivo": "osgiliath--incendiada.glb",
@@ -423,6 +597,12 @@
   "v": "9c4b6c11",
   "folga": 0.014
  },
+ "ossiriand--ativo": {
+  "arquivo": "ossiriand--ativo.glb",
+  "extras": true,
+  "v": "a459208f",
+  "folga": 0.008
+ },
  "ost-in-edhil--ativo": {
   "arquivo": "ost-in-edhil--ativo.glb",
   "extras": true,
@@ -441,6 +621,24 @@
   "v": "a2532c1b",
   "folga": 0
  },
+ "pelori--ativo": {
+  "arquivo": "pelori--ativo.glb",
+  "extras": true,
+  "v": "98caafc3",
+  "folga": 0
+ },
+ "portos-sirion--ativo": {
+  "arquivo": "portos-sirion--ativo.glb",
+  "extras": true,
+  "v": "6b3b579f",
+  "folga": 0
+ },
+ "portos-sirion--destruido": {
+  "arquivo": "portos-sirion--destruido.glb",
+  "extras": true,
+  "v": "3403f23d",
+  "folga": 0
+ },
  "rammas-echor--ativo": {
   "arquivo": "rammas-echor--ativo.glb",
   "extras": true,
@@ -453,6 +651,18 @@
   "v": "dd0fb256",
   "folga": 0.007
  },
+ "rauros--ativo": {
+  "arquivo": "rauros--ativo.glb",
+  "extras": true,
+  "v": "d3504366",
+  "folga": 0.004
+ },
+ "rio-anduin--ativo": {
+  "arquivo": "rio-anduin--ativo.glb",
+  "extras": true,
+  "v": "dc094927",
+  "folga": 0.004
+ },
  "romenna": {
   "arquivo": "romenna.glb",
   "extras": true,
@@ -463,6 +673,12 @@
   "extras": true,
   "v": "c603942b",
   "folga": 0.016
+ },
+ "taniquetil--ativo": {
+  "arquivo": "taniquetil--ativo.glb",
+  "extras": true,
+  "v": "a01323ae",
+  "folga": 0.03
  },
  "tirion--ativo": {
   "arquivo": "tirion--ativo.glb",

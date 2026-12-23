@@ -137,13 +137,42 @@ def angband(c):
     penhascos(a, [(sg * a.r(.9, 4.), a.r(-.4, .7) + .25 * i * 0, -.1, a.r(.18, .5)) for sg in (-1, 1) for i in range(26)], 1.8, 0x55504f, 1); a.entulho(0, -.8, 0, 2.2, 90, .07, 0x5b5552); casas(a, [(sg * a.r(1.1, 2.6), a.r(-1.4, -.1), 0, a.r(0, 6), a.r(.14, .2)) for sg in (-1, 1) for _ in range(13)], 'sombrio'); return a
 
 
+def aglarond(a, x0, y0, M):
+    """As Cavernas Cintilantes: boca larga na rocha, colunas e cortinas minerais em volta de um lago quieto, à luz de uma tocha."""
+    creme, ocre, rosa = 0xe9d8bd, 0xb87f4c, 0xd3a493; W, D, H = .125, .165, .175
+    def brilho(P):   # o aplicativo não projeta sombra na gruta: a penumbra e o calor da tocha vão na cor
+        P = np.atleast_2d(np.asarray(P, float)); q = np.linalg.norm(P - [-.061, .029, .035], axis=1); f = .09 + .62 * np.exp(-q / .055) + .3 * np.clip(1 - P[:, 1] / .06, 0, 1); return f[:, None] * [1.12, .84, .58]
+    tom = lambda c, x, y, z=.04: np.clip(misto(c, c, 0.) * brilho((x, y, z))[0], 0, 1)
+    with a.em(x0, y0, 0, math.pi):
+        a.parede_arcos('rocha', 0x8d8574, -.15, .004, .15, .004, -.012, .24, .03, 1, vao=.62, alto=.7)
+        # paredes, teto e fundo numa casca só, voltada para dentro
+        n, m = 40, 22; q, u = np.meshgrid(np.linspace(-.06, math.pi + .06, n), np.linspace(0, 1, m)); e = np.sqrt(np.clip(1 - u ** 2.6, 0, 1)) ** .7; d = fbm(xyz(np.cos(q) * 3, np.sin(q) * 3, u * 4), 5, 71, crista=True) - .9; r = (1 + .16 * d) * e; V = np.stack([W * 1.04 * np.cos(q) * r, .012 + D * u, H * np.maximum(np.sin(q), -.08) * r], -1).reshape(-1, 3); i, j = (g.ravel() for g in np.meshgrid(np.arange(m - 1), np.arange(n - 1), indexing='ij'))
+        a.add('rocha', V, np.c_[i * n + j, i * n + j + 1, i * n + n + j + 1, i * n + n + j], misto(misto(0xb98a60, 0x5d4432, np.clip(.5 - 1.2 * d, 0, 1)), 0xe0b98c, np.clip(.8 * fbm(xyz(q * 5, u * 9, 3), 3, 72), 0, .6)).reshape(-1, 3) * brilho(V), organico=True)
+        a.add('rocha', [(-W, -.02, .0008), (W, -.02, .0008), (W, D, .0008), (-W, D, .0008)], [(0, 1, 2, 3)], tom(0x8a6a4c, 0, .06)); a.add('polido', [(.066 * math.cos(g), .078 + .066 * math.sin(g), .003) for g in np.arange(24) * TAU / 24], [tuple(range(24))], 0x1c3f3c, np.zeros((24, 2)))
+        for sg in (-1, 1):   # bordas de calcário em degraus
+            for k in range(4): a.torno('polido', tom(misto(creme, rosa, .25 * k), sg * .09, .06, .02), [(.05 - .009 * k, 0), (.052 - .009 * k, .005), (.046 - .009 * k, .008)], 22, sg * (.092 + .004 * k), .07 + .012 * k, .002 + .0065 * k, sy=1.35, liso=True)
+        teto = lambda x, y: H * .93 * math.sqrt(max(0., 1 - (x / (W * 1.06)) ** 2)) * math.sqrt(max(.1, 1 - (y / D) ** 2.6))
+        for x, y, r in ((-.082, .035, .0095), (.08, .03, .0105), (-.05, .075, .007), (.052, .068, .0075), (-.078, .1, .008), (.082, .105, .008), (-.024, .118, .006), (.026, .112, .0065), (0, .142, .006), (-.05, .135, .006), (.055, .14, .006)):
+            h = teto(x, y); c1 = tom(misto(creme, (ocre, rosa, creme)[int(a.r() * 3)], a.r(.1, .55)), x, y, .05); a.torno('polido', c1, [(r * 2., 0), (r * 1.35, h * .05), (r * .8, h * .16), (r * .62, h * .42), (r * .72, h * .6), (r * 1.3, h * .78), (r * 2.2, h * .92), (r * 3., h * 1.03)], 14, x, y, .002, liso=True, tampa=False)
+            for g in np.arange(9) * TAU / 9 + a.r(): a.tubo('polido', np.clip(np.asarray(c1) * 1.06, 0, 1), [(x + r * 2.5 * math.cos(g), y + r * 2.5 * math.sin(g), h * .99), (x + r * 1.25 * math.cos(g), y + r * 1.25 * math.sin(g), h * .77), (x + r * .72 * math.cos(g), y + r * .72 * math.sin(g), h * a.r(.42, .62))], r * .3, 5, r * .1)
+        for _ in range(130):   # estalactites
+            x, y = a.r(-.112, .112), a.r(.014, .15); h = teto(x, y); L = a.r(.008, .04) * (1.3 if abs(x) > .05 else 1)
+            if h > .05: a.torno('polido', tom(misto(creme, (ocre, rosa)[int(a.r() * 2)], a.r(0, .6)), x, y, h * .7), [(0, -L), (.0011, -L * .6), (.0032, .006)], 6, x, y, h, tampa=False)
+        for _ in range(34): g = a.r(-.35, math.pi + .35); x, y = a.r(.07, .084) * math.cos(g), .078 + .078 * math.sin(g); a.torno('polido', tom(misto(creme, ocre, a.r(0, .5)), x, y), [(.0042, 0), (.0022, .006), (0, a.r(.008, .024))], 7, x, y, .002, liso=True)
+        for _ in range(70):   # cristais e veios que devolvem a luz da tocha
+            g, k = a.r(.15, math.pi - .15), a.r(.1, .75); f = .9 * math.sqrt(1 - k ** 2.6) ** .7; a.torno(('luz', 'luzfria', 'luz')[int(a.r() * 3)], ((1, .82, .5), (.75, .92, 1), (1, .7, .62))[int(a.r() * 3)], [(0, -.0012), (.0009, 0), (0, .0012)], 4, W * math.cos(g) * f, .012 + D * k, H * math.sin(g) * f, tampa=False)
+        a.tubo('madeira', 0x5a3d24, [(-.062, .03, .008), (-.0615, .029, .03)], .0011, 5); a.chama(-.0615, .029, .029, .012); a.torno('luz', (1, .62, .28), [(.0026, 0), (0, .0035)], 6, .05, .125, .03, tampa=False)
+        [a.torno('tecido', k, [(.0036, 0), (.0024, .011), (0, .013)], 7, x, y, .008) or a.esfera('reboco', 0xd9b08c, x, y, .0142, .0016, .0016, .0018, 6) for x, y, k in ((-.071, .034, 0x5f6b48), (-.066, .042, 0x7a4a2c))]
+
+
 def helm(c):
     a = c.atelie(3019); ruina = c.fase == 'ruina'; P, M = 0xada596, 0xc0b8a8; c.fundacao(a, .84, .8, .34, relva=0x74803f, rug=.03, borda=.05)
     larg = lambda Y: np.interp(Y, [-.75, -.56, -.45, -.2, .1, .4, .8], [.02, .12, .2, .3, .4, .5, .62]); xr = lambda Y: .052 + .03 * np.sin(np.asarray(Y) * 7) * np.clip(np.abs(np.asarray(Y) - .13) * 4, 0, 1)
     def fz(X, Y):
         d = fbm(xyz(X * 5, Y * 5, 3), 5, 6, crista=True) - .9; w = larg(Y) + .05 * fbm(xyz(X * 0, Y * 7, 5), 3); k = suave(np.abs(X), w, w + .11); dg = np.floor((k * .43 + .05 * d) * 9) / 9; Z = k * (.36 + .13 * d) * (1 - .45 * suave(Y, .1, .75)) * .7 + k * dg * .3
         esp = np.hypot((X - .31) / .19, (Y - .19) / .16); Z = np.maximum(Z, .078 * suave(esp + .12 * d, 1.12, .84)); r = (np.abs(X / .84) ** 4 + np.abs(Y / .8) ** 4) ** .25; Z = Z * suave(r, 1., .86); return Z - .012 * suave(np.abs(X - xr(Y)), .032, .018) * (Z < .03) - .004 * suave(r, .92, 1.)
-    a.grade(fz, lambda X, Y, Z, g: misto(misto(0x8d8574, 0x6a6459, np.clip(.2 * g + .5 * fbm(xyz(X * 8, Y * 8, Z * 14), 4), 0, 1)), misto(0x6f7f3c, 0x8a8a50, np.clip(.5 + fbm(xyz(X * 9, Y * 9, 1), 3), 0, 1)), suave(g, .9, .35)), -.84, -.8, .84, .8, 170, 160, dentro=lambda X, Y: (X / .84) ** 4 + (Y / .8) ** 4 < .94)
+    vale = fz; fz = lambda X, Y: np.where(Y < -.518, np.maximum(vale(X, Y), (.225 + .05 * fbm(xyz(X * 7, Y * 7, 9), 4, 7)) * suave(np.abs(X - .05), .3, .15) * suave(Y, -.8, -.7)), vale(X, Y))
+    a.grade(fz, lambda X, Y, Z, g: misto(misto(0x8d8574, 0x6a6459, np.clip(.2 * g + .5 * fbm(xyz(X * 8, Y * 8, Z * 14), 4), 0, 1)), misto(0x6f7f3c, 0x8a8a50, np.clip(.5 + fbm(xyz(X * 9, Y * 9, 1), 3), 0, 1)), suave(g, .9, .35)), -.84, -.8, .84, .8, 170, 160, dentro=lambda X, Y: ((X / .84) ** 4 + (Y / .8) ** 4 < .94) & ~((np.abs(X - .05) < .118) & (np.abs(Y + .52) < .012)))
     Yr = np.linspace(-.5, .78, 40); Xr = xr(Yr); i = np.arange(39); a.add('agua', np.r_[np.c_[Xr - .02, Yr, np.full(40, -.003)], np.c_[Xr + .02, Yr, np.full(40, -.003)]], np.c_[i, i + 40, i + 41, i + 1], 0x4f8790)
     # Muro de Helm: 20 pés de altura… na maquete, ampliado; ameias voltadas ao norte
     kw = dict(m=.0115, passo=.09, seteiras=True); W0, W1 = (.175, .15), (-.44, .13)
@@ -158,11 +187,7 @@ def helm(c):
     casas(a, [(*R(q, .66), .07, q + math.pi / 2 * -1, .027) for q in np.arange(2.9, 7.2, .42)], 'norte', (1, 2)); salao(a, .30, .165, .07, .09, .045, .04, .1, P, 0x6d5a44, contra=False, alt=.6)
     a.torre(.375, .15, .066, .037, .21, M, teto='ameias', cor_det=0xd0c8b7, m=.009, andares=5); a.torre(.375, .15, .27, .02, .06, M, teto='cone', telha=0x6d5a44, altura_teto=2.2); a.tubo('metal', 0xc9a04a, [(.375, .17, .315), (.375, .19, .32), (.37, .207, .33), (.365, .215, .345)], .003, 6, .0085)
     rampa(a, [(*p, z) for p, z in ((R(g, 1.12), .069), (R(g + .1, 1.4), .058), (R(g + .32, 1.75), .035), (R(g + .55, 2.1), .012), (R(g + .7, 2.5), .003))], .03, 0xa39b89, 'calcamento', .012)
-    # entrada de Aglarond, no fundo do desfiladeiro (voltada ao norte)
-    with a.em(.05, -.505, 0, math.pi):
-        a.parede_arcos('rocha', 0x8d8574, -.13, 0, .13, 0, -.01, .17, .07, 1, vao=.42, alto=.62, ogiva=True, fundo=0x14161a); a.parede_arcos('cantaria', M, -.075, -.036, .075, -.036, -.004, .125, .012, 1, vao=.66, alto=.86, ogiva=True)
-        for k in range(16): x = a.r(-.05, .05); a.torno('polido', 0xc9d6d9 if k % 2 else 0xe0c9c0, [(.0045, 0), (0, a.r(.012, .04))], 6, x, a.r(-.03, .01), 0)
-        [a.torno('luzfria', (.7, .9, 1), [(0, 0), (.0025, .004), (0, .009)], 5, a.r(-.045, .045), -.004, a.r(.01, .06), tampa=False) for _ in range(12)]
+    aglarond(a, .05, -.52, M)   # no fundo do desfiladeiro, voltada ao norte
     penhascos(a, [(sg * (float(larg(y)) + a.r(.03, .12)), y, float(fz(np.array(sg * (float(larg(y)) + .04)), np.array(y))) - .05, a.r(.05, .1)) for sg in (-1, 1) for y in a.rng.uniform(-.55, .6, 18) if not (sg > 0 and .02 < y < .36)], 1.3, 0x857d6d, 1); a.rochas([(sg * float(larg(y)) * a.r(.86, 1.), y, -.003, a.r(.008, .028)) for sg in (-1, 1) for y in a.rng.uniform(-.5, .7, 60)], 0x857d6d)
     a.arvores([(x, y, float(fz(np.array(x), np.array(y))) - .003, a.r(.03, .06)) for x, y in ((a.r(-.8, .8), a.r(-.7, .72)) for _ in range(300)) if abs(x) > float(larg(y)) + .13 and float(fz(np.array(x), np.array(y))) > .12], 'pinheiro', (0x3f5a3a, 0x4a6440, 0x35503a)); a.arvores([(a.r(-.36, .0), a.r(-.35, .02), 0, a.r(.025, .045)) for _ in range(10)], 'folhosa')
     if ruina: [a.tubo('madeira', 0x5d4630, [(x, y, 0), (x + a.r(-.01, .01), y - .035, .07)], .0022, 4) for x, y in ((-.1, .19), (-.17, .19), (-.28, .185))]; [a.chama(a.r(-.4, .3), a.r(.2, .5), 0, a.r(.012, .024)) for _ in range(5)]
